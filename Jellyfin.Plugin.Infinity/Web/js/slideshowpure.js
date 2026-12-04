@@ -476,9 +476,11 @@ const SlideUtils = {
                      console.warn("⚠️ [getOrCreateSlidesContainer] insertBefore threw error, fell back to appendChild within #homeTab.");
                 }
             } else {
-                console.warn("⚠️ [getOrCreateSlidesContainer] .homeSectionsContainer NOT found within #homeTab. Appending #slides-container to end of #homeTab.");
-                homeTab.appendChild(container);
-                debugLog(`✅ [getOrCreateSlidesContainer] Appended successfully. New parent:`, container.parentElement?.id);
+                // Happens right after login: #homeTab exists but the sections render later.
+                // Insert at the TOP (not the end), or the sections end up above the slideshow.
+                // The mutation observer (04) keeps it before .homeSectionsContainer afterwards.
+                debugLog("[getOrCreateSlidesContainer] .homeSectionsContainer not rendered yet. Inserting #slides-container at the top of #homeTab.");
+                homeTab.insertBefore(container, homeTab.firstChild);
             }
         } else {
              debugLog("✅ [getOrCreateSlidesContainer] #slides-container already exists within #homeTab.");
@@ -754,6 +756,17 @@ const VisibilityObserver = {
         const wasInitialized = STATE.slideshow.hasInitialized;
 
         debugLog(`[_handleMutation Check] isOnHome: ${isOnHomePage}, homeTabExists: ${homeTabExists}, homeSectionsInTab: ${homeSectionsExistInHomeTab}, containerInHomeTab: ${containerExistsInHomeTab}, wasInitialized: ${wasInitialized}`);
+
+        // Keep the slideshow above the home sections. After login the sections may render
+        // after the container was created, ending up above it ("slideshow below everything").
+        if (containerExistsInHomeTab && homeSectionsExistInHomeTab) {
+            const slides = document.querySelector('#homeTab #slides-container');
+            const sections = document.querySelector('#homeTab .homeSectionsContainer');
+            if (slides && sections && (slides.compareDocumentPosition(sections) & Node.DOCUMENT_POSITION_PRECEDING)) {
+                debugLog("[_handleMutation] .homeSectionsContainer rendered above #slides-container. Moving the slideshow back to the top.");
+                sections.parentNode.insertBefore(slides, sections);
+            }
+        }
 
         const globalContainer = document.getElementById("slides-container");
         if (globalContainer && !containerExistsInHomeTab) {

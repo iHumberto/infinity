@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -74,7 +76,7 @@ public sealed class IndexInjector : IHostedService
 
         try
         {
-            var version = typeof(IndexInjector).Assembly.GetName().Version?.ToString(3) ?? "0";
+            var version = AssetVersion();
             var html = File.ReadAllText(index);
             var updated = Inject(html, version);
             if (updated is null)
@@ -101,6 +103,34 @@ public sealed class IndexInjector : IHostedService
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Versão usada no ?v= dos assets: versão do plugin + hash do conteúdo embutido em Web/.
+    /// Assim qualquer mudança no tema invalida o cache do navegador, mesmo sem trocar a versão.
+    /// </summary>
+    /// <returns>Por exemplo 0.1.0-3fa2c91b.</returns>
+    public static string AssetVersion()
+    {
+        var asm = typeof(IndexInjector).Assembly;
+        using var sha = SHA256.Create();
+        foreach (var name in asm.GetManifestResourceNames().Where(n => n.Contains(".Web.", StringComparison.Ordinal)).OrderBy(n => n, StringComparer.Ordinal))
+        {
+            using var stream = asm.GetManifestResourceStream(name);
+            if (stream is null)
+            {
+                continue;
+            }
+
+            using var ms = new MemoryStream();
+            stream.CopyTo(ms);
+            var bytes = ms.ToArray();
+            sha.TransformBlock(bytes, 0, bytes.Length, null, 0);
+        }
+
+        sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
+        var hash = Convert.ToHexString(sha.Hash!).Substring(0, 8).ToLowerInvariant();
+        return (asm.GetName().Version?.ToString(3) ?? "0") + "-" + hash;
     }
 
     /// <inheritdoc />
