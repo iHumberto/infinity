@@ -1,0 +1,66 @@
+name: Release
+
+# Dispara com uma tag vX.Y.Z (criada no Forgejo e espelhada para cá).
+# Gera o zip do plugin, cria o release e anexa o manifest.json do catálogo.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and release plugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check slideshowpure.js matches js/modules
+        run: |
+          npm run build
+          git diff --exit-code js/slideshowpure.js
+
+      - name: Theme tests
+        run: node test/run-tests.js
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build plugin
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          dotnet build plugin/Jellyfin.Plugin.Infinity -c Release \
+            -p:Version="$VERSION" -p:AssemblyVersion="$VERSION.0" -p:FileVersion="$VERSION.0"
+          mkdir -p artifacts
+          cd plugin/Jellyfin.Plugin.Infinity/bin/Release/net10.0
+          zip -j "$GITHUB_WORKSPACE/artifacts/infinity_${VERSION}.zip" Jellyfin.Plugin.Infinity.dll
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" {on=1; next}
+            on && /^## \[/ {exit}
+            on {print}
+          ' CHANGELOG.md > artifacts/notes.md
+          test -s artifacts/notes.md || { echo "CHANGELOG.md has no section for $VERSION"; exit 1; }
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "artifacts/infinity_${VERSION}.zip" \
+            --title "Infinity $VERSION" --notes-file artifacts/notes.md --latest
+
+      - name: Plugin catalog manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 plugin/scripts/make-manifest.py "$GITHUB_REPOSITORY" artifacts/manifest.json
+          gh release upload "$GITHUB_REF_NAME" artifacts/manifest.json --clobber
