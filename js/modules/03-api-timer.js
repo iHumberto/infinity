@@ -56,9 +56,11 @@
                      console.warn("⚠️ [getOrCreateSlidesContainer] insertBefore threw error, fell back to appendChild within #homeTab.");
                 }
             } else {
-                console.warn("⚠️ [getOrCreateSlidesContainer] .homeSectionsContainer NOT found within #homeTab. Appending #slides-container to end of #homeTab.");
-                homeTab.appendChild(container);
-                debugLog(`✅ [getOrCreateSlidesContainer] Appended successfully. New parent:`, container.parentElement?.id);
+                // Happens right after login: #homeTab exists but the sections render later.
+                // Insert at the TOP (not the end), or the sections end up above the slideshow.
+                // The mutation observer (04) keeps it before .homeSectionsContainer afterwards.
+                debugLog("[getOrCreateSlidesContainer] .homeSectionsContainer not rendered yet. Inserting #slides-container at the top of #homeTab.");
+                homeTab.insertBefore(container, homeTab.firstChild);
             }
         } else {
              debugLog("✅ [getOrCreateSlidesContainer] #slides-container already exists within #homeTab.");

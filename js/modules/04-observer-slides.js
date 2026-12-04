@@ -126,6 +126,17 @@ const VisibilityObserver = {
 
         debugLog(`[_handleMutation Check] isOnHome: ${isOnHomePage}, homeTabExists: ${homeTabExists}, homeSectionsInTab: ${homeSectionsExistInHomeTab}, containerInHomeTab: ${containerExistsInHomeTab}, wasInitialized: ${wasInitialized}`);
 
+        // Keep the slideshow above the home sections. After login the sections may render
+        // after the container was created, ending up above it ("slideshow below everything").
+        if (containerExistsInHomeTab && homeSectionsExistInHomeTab) {
+            const slides = document.querySelector('#homeTab #slides-container');
+            const sections = document.querySelector('#homeTab .homeSectionsContainer');
+            if (slides && sections && (slides.compareDocumentPosition(sections) & Node.DOCUMENT_POSITION_PRECEDING)) {
+                debugLog("[_handleMutation] .homeSectionsContainer rendered above #slides-container. Moving the slideshow back to the top.");
+                sections.parentNode.insertBefore(slides, sections);
+            }
+        }
+
         const globalContainer = document.getElementById("slides-container");
         if (globalContainer && !containerExistsInHomeTab) {
             console.warn("[_handleMutation Cleanup] Found orphaned #slides-container outside #homeTab. Removing it.");
