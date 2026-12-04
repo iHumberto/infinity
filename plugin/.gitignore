@@ -1,0 +1,6 @@
+bin/
+obj/
+artifacts/
+*.zip
+.vs/
+.idea/

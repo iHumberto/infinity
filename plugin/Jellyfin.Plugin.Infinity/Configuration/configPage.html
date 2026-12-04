@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>Infinity</title>
+</head>
+<body>
+<div id="InfinityConfigPage" data-role="page" class="page type-interior pluginConfigurationPage infinityConfigPage"
+     data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <style>
+        .infinityConfigPage .inf-wrap { display: flex; gap: 2em; align-items: flex-start; }
+        .infinityConfigPage .inf-nav { display: flex; flex-direction: column; min-width: 10em; position: sticky; top: 1em; }
+        .infinityConfigPage .inf-nav a { padding: .55em 1em; border-left: 2px solid transparent; color: inherit; opacity: .75; cursor: pointer; text-decoration: none; }
+        .infinityConfigPage .inf-nav a.active { border-left-color: var(--theme-accent-color, #00a4dc); opacity: 1; font-weight: 600; }
+        .infinityConfigPage .inf-body { flex: 1; max-width: 52em; }
+        .infinityConfigPage .inf-section { display: none; }
+        .infinityConfigPage .inf-section.active { display: block; }
+        .infinityConfigPage .inf-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 1em 1.5em; }
+        .infinityConfigPage .inf-color { display: flex; align-items: center; gap: .6em; }
+        .infinityConfigPage .inf-color input[type=color] { width: 2.6em; height: 2.2em; padding: 0; border: 0; background: none; cursor: pointer; flex: none; }
+        .infinityConfigPage .inf-color .inputContainer { margin: 0; flex: 1; }
+        .infinityConfigPage .inf-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(12em, 1fr)); gap: 0 1.5em; }
+        .infinityConfigPage .inf-actions { display: flex; gap: 1em; margin-top: 2em; }
+        .infinityConfigPage .inf-actions .emby-button { flex: 1; }
+        .infinityConfigPage .inf-muted { opacity: .7; font-size: .9em; }
+        @media (max-width: 50em) { .infinityConfigPage .inf-wrap { flex-direction: column; } .infinityConfigPage .inf-nav { flex-direction: row; flex-wrap: wrap; position: static; } }
+    </style>
+
+    <div data-role="content">
+        <div class="content-primary">
+            <h2 class="sectionTitle">Infinity</h2>
+
+            <form id="InfinityConfigForm">
+                <div class="inf-wrap">
+                    <nav class="inf-nav">
+                        <a data-tab="geral" class="active">Geral</a>
+                        <a data-tab="cores">Cores</a>
+                        <a data-tab="fonte">Fonte</a>
+                        <a data-tab="slideshow">Slideshow</a>
+                        <a data-tab="sobre">Sobre</a>
+                    </nav>
+
+                    <div class="inf-body">
+                        <!-- Geral -->
+                        <section class="inf-section active" data-section="geral">
+                            <h3>Geral</h3>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" id="EnableTheme"><span>Ativar o tema Infinity</span></label>
+                                <div class="fieldDescription checkboxFieldDescription">Desligado, a interface volta ao visual padrão do Jellyfin (o plugin continua instalado).</div>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" id="EnableDashboardTheme"><span>Tema no painel de administração</span></label>
+                                <div class="fieldDescription checkboxFieldDescription">Aplica as cores do Infinity também ao painel, à configuração e à página de plugins.</div>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" id="EnableSlideshow"><span>Slideshow na página inicial</span></label>
+                                <div class="fieldDescription checkboxFieldDescription">Destaques em tela cheia no topo da home. Opções na seção Slideshow.</div>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" id="EnableClickableTitles"><span>Títulos de episódios clicáveis</span></label>
+                                <div class="fieldDescription checkboxFieldDescription">Na grade de episódios, o título leva direto à página do episódio.</div>
+                            </div>
+                            <p class="inf-muted">As mudanças valem para todos os usuários e aparelhos. Quem estiver com o Jellyfin aberto vê o resultado ao recarregar a página.</p>
+                        </section>
+
+                        <!-- Cores -->
+                        <section class="inf-section" data-section="cores">
+                            <h3>Cores</h3>
+                            <p class="inf-muted">Aceita #RGB, #RRGGBB, #RRGGBBAA, rgb() e rgba(). A prévia aparece nesta página enquanto você edita.</p>
+                            <div class="inf-colors" id="InfinityColors"></div>
+                        </section>
+
+                        <!-- Fonte -->
+                        <section class="inf-section" data-section="fonte">
+                            <h3>Fonte</h3>
+                            <div class="inputContainer">
+                                <input is="emby-input" type="text" id="FontFamily" label="Família da fonte">
+                                <div class="fieldDescription">Nome da família, por exemplo Kodchasan, Inter ou Poppins.</div>
+                            </div>
+                            <div class="inputContainer">
+                                <input is="emby-input" type="url" id="FontUrl" label="URL da folha de fonte (opcional)">
+                                <div class="fieldDescription">Só https. Exemplo: https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap. Vazio usa a fonte padrão do tema.</div>
+                            </div>
+                        </section>
+
+                        <!-- Slideshow -->
+                        <section class="inf-section" data-section="slideshow">
+                            <h3>Slideshow</h3>
+                            <div class="selectContainer">
+                                <select is="emby-select" id="SlideshowSource" label="Origem dos itens">
+                                    <option value="recently_added">Adicionados recentemente</option>
+                                    <option value="random">Aleatório</option>
+                                    <option value="prebuilt">Lista manual de IDs</option>
+                                </select>
+                            </div>
+                            <div class="inputContainer" id="ManualIdsContainer">
+                                <textarea is="emby-textarea" id="SlideshowManualIds" rows="4" class="emby-textarea" label="IDs dos itens"></textarea>
+                                <div class="fieldDescription">Um ID por linha (ou separados por vírgula). O ID aparece na URL da página do item (id=...).</div>
+                            </div>
+                            <div class="inf-row">
+                                <div class="inputContainer"><input is="emby-input" type="number" id="SlideshowItems" min="1" max="100" label="Quantidade de itens"></div>
+                                <div class="inputContainer"><input is="emby-input" type="number" id="SlideshowInterval" min="1" max="300" label="Intervalo (segundos)"></div>
+                                <div class="inputContainer"><input is="emby-input" type="number" id="SlideshowFadeDuration" min="0" max="10000" step="50" label="Transição (ms)"></div>
+                                <div class="inputContainer"><input is="emby-input" type="number" id="SlideshowKenBurnsDuration" min="1" max="60" label="Ken Burns (segundos)"></div>
+                            </div>
+                            <div class="checkboxContainer"><label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" id="SlideshowAnimation"><span>Animação Ken Burns (zoom lento no fundo)</span></label></div>
+                            <div class="checkboxContainer"><label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" id="SlideshowShowTitle"><span>Mostrar o título em texto</span></label></div>
+                            <div class="checkboxContainer"><label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" id="SlideshowHideLogo"><span>Esconder o logo do título</span></label></div>
+                        </section>
+
+                        <!-- Sobre -->
+                        <section class="inf-section" data-section="sobre">
+                            <h3>Sobre</h3>
+                            <p>Infinity <span id="InfinityVersion"></span>: tema dark/purple e slideshow para o Jellyfin, baseado no Finity de prism2001.</p>
+                            <p class="inf-muted">O plugin insere um único script no index.html a cada inicialização do servidor e serve o tema a partir de /Infinity/Web. Por isso o tema sobrevive às atualizações do Jellyfin sem precisar editar arquivos.</p>
+                            <p class="inf-muted">Licença GPLv3 · <a is="emby-linkbutton" class="button-link" href="https://github.com/iHumberto/jellyfin-plugin-infinity" target="_blank" rel="noopener">github.com/iHumberto/jellyfin-plugin-infinity</a></p>
+                        </section>
+
+                        <div class="inf-actions">
+                            <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Salvar</span></button>
+                            <button is="emby-button" type="button" id="InfinityReset" class="raised block emby-button"><span>Restaurar padrões</span></button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            var pluginId = '9d399ccc-fc66-41e8-b26b-a64aee41b9bd';
+
+            var COLORS = [
+                ['BackgroundColor', 'Fundo', '--theme-background-color', '#0F0D14'],
+                ['TextColor', 'Texto', '--theme-text-color', '#eee'],
+                ['AccentColor', 'Destaque', '--theme-accent-color', '#9400D3'],
+                ['CardBg', 'Fundo dos cards', '--card-bg', '#15121A'],
+                ['HeaderBg', 'Cabeçalho', '--header-bg', 'rgba(10, 8, 18, 0.7)'],
+                ['SidebarBg', 'Barra lateral', '--sidebar-bg', '#0D0A14'],
+                ['ButtonBg', 'Botões', '--button-bg', '#27242E'],
+                ['WarningColor', 'Aviso', '--theme-warning-color', '#bb4a4a'],
+                ['SelectionBorder', 'Borda de seleção', '--selection-border-color', '#9400D3'],
+                ['InputBg', 'Campos de texto', '--input-bg', '#27242E']
+            ];
+            var CHECKS = ['EnableTheme', 'EnableDashboardTheme', 'EnableSlideshow', 'EnableClickableTitles',
+                          'SlideshowAnimation', 'SlideshowShowTitle', 'SlideshowHideLogo'];
+            var TEXTS = ['FontFamily', 'FontUrl', 'SlideshowSource', 'SlideshowManualIds'];
+            var NUMBERS = ['SlideshowItems', 'SlideshowInterval', 'SlideshowFadeDuration', 'SlideshowKenBurnsDuration'];
+            var DEFAULTS = {
+                EnableTheme: true, EnableDashboardTheme: true, EnableSlideshow: true, EnableClickableTitles: true,
+                FontFamily: 'Kodchasan', FontUrl: '', SlideshowSource: 'recently_added', SlideshowManualIds: '',
+                SlideshowItems: 16, SlideshowInterval: 10, SlideshowFadeDuration: 500, SlideshowKenBurnsDuration: 10,
+                SlideshowAnimation: true, SlideshowShowTitle: true, SlideshowHideLogo: false
+            };
+            COLORS.forEach(function (c) { DEFAULTS[c[0]] = c[3]; });
+
+            var COLOR_RE = /^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\))$/;
+
+            // Valor do <input type=color> (só aceita #rrggbb) a partir de qualquer formato aceito
+            function toHex(v) {
+                v = (v || '').trim();
+                if (/^#[0-9a-f]{6}$/i.test(v)) return v;
+                if (/^#[0-9a-f]{8}$/i.test(v)) return v.slice(0, 7);
+                if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+                var m = v.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                if (m) return '#' + [m[1], m[2], m[3]].map(function (n) { return ('0' + Math.min(255, +n).toString(16)).slice(-2); }).join('');
+                return '#000000';
+            }
+
+            function preview(cssVar, value) {
+                if (COLOR_RE.test((value || '').trim())) document.documentElement.style.setProperty(cssVar, value.trim());
+            }
+
+            function buildColors(view) {
+                var box = view.querySelector('#InfinityColors');
+                if (box.childElementCount) return;
+                COLORS.forEach(function (c) {
+                    var row = document.createElement('div');
+                    row.className = 'inf-color';
+                    row.innerHTML = '<input type="color" data-for="' + c[0] + '" title="Escolher cor">'
+                        + '<div class="inputContainer"><input is="emby-input" type="text" id="' + c[0] + '" label="' + c[1] + '"></div>';
+                    box.appendChild(row);
+                    var picker = row.querySelector('input[type=color]');
+                    var text = row.querySelector('#' + c[0]);
+                    picker.addEventListener('input', function () {
+                        // mantém a transparência de um rgba() existente
+                        var old = text.value.trim();
+                        var m = old.match(/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([\d.]+)\s*\)$/i);
+                        if (m) {
+                            var h = picker.value;
+                            text.value = 'rgba(' + parseInt(h.substr(1, 2), 16) + ', ' + parseInt(h.substr(3, 2), 16) + ', ' + parseInt(h.substr(5, 2), 16) + ', ' + m[1] + ')';
+                        } else {
+                            text.value = picker.value;
+                        }
+                        preview(c[2], text.value);
+                    });
+                    text.addEventListener('input', function () {
+                        var ok = COLOR_RE.test(text.value.trim());
+                        text.style.outline = ok ? '' : '1px solid #bb4a4a';
+                        if (ok) { picker.value = toHex(text.value); preview(c[2], text.value); }
+                    });
+                });
+            }
+
+            function fill(view, cfg) {
+                CHECKS.forEach(function (k) { view.querySelector('#' + k).checked = !!cfg[k]; });
+                TEXTS.forEach(function (k) { view.querySelector('#' + k).value = cfg[k] == null ? '' : cfg[k]; });
+                NUMBERS.forEach(function (k) { view.querySelector('#' + k).value = cfg[k]; });
+                COLORS.forEach(function (c) {
+                    view.querySelector('#' + c[0]).value = cfg[c[0]] || c[3];
+                    view.querySelector('input[data-for=' + c[0] + ']').value = toHex(cfg[c[0]] || c[3]);
+                });
+                toggleManual(view);
+            }
+
+            function read(view, cfg) {
+                CHECKS.forEach(function (k) { cfg[k] = view.querySelector('#' + k).checked; });
+                TEXTS.forEach(function (k) { cfg[k] = view.querySelector('#' + k).value.trim(); });
+                NUMBERS.forEach(function (k) {
+                    var el = view.querySelector('#' + k), n = parseInt(el.value, 10);
+                    var min = +el.min, max = +el.max;
+                    cfg[k] = isNaN(n) ? DEFAULTS[k] : Math.min(max, Math.max(min, n));
+                });
+                COLORS.forEach(function (c) {
+                    var v = view.querySelector('#' + c[0]).value.trim();
+                    cfg[c[0]] = COLOR_RE.test(v) ? v : c[3];
+                });
+                return cfg;
+            }
+
+            function toggleManual(view) {
+                view.querySelector('#ManualIdsContainer').style.display =
+                    view.querySelector('#SlideshowSource').value === 'prebuilt' ? '' : 'none';
+            }
+
+            // Recarrega o CSS de cores/fonte para o resultado salvo aparecer sem F5
+            function refreshThemeCss() {
+                var link = document.getElementById('infinity-css-vars');
+                if (link) link.href = link.href.replace(/([?&]t=)\d+/, '$1' + Date.now());
+                COLORS.forEach(function (c) { document.documentElement.style.removeProperty(c[2]); });
+            }
+
+            function init(view) {
+                if (view.dataset.infinityReady) return;
+                view.dataset.infinityReady = '1';
+                buildColors(view);
+
+                view.querySelectorAll('.inf-nav a').forEach(function (a) {
+                    a.addEventListener('click', function () {
+                        view.querySelectorAll('.inf-nav a').forEach(function (x) { x.classList.toggle('active', x === a); });
+                        view.querySelectorAll('.inf-section').forEach(function (s) { s.classList.toggle('active', s.dataset.section === a.dataset.tab); });
+                    });
+                });
+                view.querySelector('#SlideshowSource').addEventListener('change', function () { toggleManual(view); });
+
+                view.querySelector('#InfinityConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                        return ApiClient.updatePluginConfiguration(pluginId, read(view, cfg));
+                    }).then(function (result) {
+                        refreshThemeCss();
+                        Dashboard.processPluginConfigurationUpdateResult(result);
+                    }).catch(function () {
+                        Dashboard.hideLoadingMsg();
+                        Dashboard.alert('Não foi possível salvar a configuração do Infinity.');
+                    });
+                    return false;
+                });
+
+                view.querySelector('#InfinityReset').addEventListener('click', function () {
+                    fill(view, DEFAULTS);
+                    COLORS.forEach(function (c) { preview(c[2], c[3]); });
+                });
+            }
+
+            function load(view) {
+                init(view);
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                    fill(view, cfg);
+                    var p = window.__INFINITY_PLUGIN__;
+                    view.querySelector('#InfinityVersion').textContent = p && p.version ? 'v' + p.version : '';
+                    Dashboard.hideLoadingMsg();
+                });
+            }
+
+            var page = document.querySelector('#InfinityConfigPage');
+            page.addEventListener('pageshow', function () { load(page); });
+            // Algumas versões do painel já disparam pageshow antes do script rodar
+            if (page.classList.contains('page') && document.body.contains(page)) load(page);
+        })();
+    </script>
+</div>
+</body>
+</html>
