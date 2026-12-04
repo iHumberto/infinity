@@ -28,10 +28,21 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
-  <!-- Página de configuração e assets do tema vão dentro da DLL -->
+  <!-- Página de configuração e assets do tema vão dentro da DLL.
+       O CSS e o JS do tema vêm direto da raiz do repositório (fonte única);
+       Web/ só tem o que é do plugin (loader e vendor). -->
+  <PropertyGroup>
+    <ThemeRoot>$(MSBuildThisFileDirectory)..\..\</ThemeRoot>
+  </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\configPage.html" />
     <EmbeddedResource Include="Web\**\*" />
+    <EmbeddedResource Include="$(ThemeRoot)css\finity-complete.css;$(ThemeRoot)css\dashboard.css;$(ThemeRoot)css\slideshowpure.css">
+      <LogicalName>Jellyfin.Plugin.Infinity.Web.css.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="$(ThemeRoot)js\slideshowpure.js;$(ThemeRoot)js\clickableSlideshow.js;$(ThemeRoot)js\clickableTitles.js">
+      <LogicalName>Jellyfin.Plugin.Infinity.Web.js.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>
