@@ -9,10 +9,18 @@
     `;
     document.body.appendChild(loadingDiv);
 
-    requestAnimationFrame(() => {
-        const img = loadingDiv.querySelector("h1 img");
-        if(img) img.style.opacity = "1";
-    });
+    // Server banner: shown only if it actually loads (no alt text, no broken image)
+    const img = loadingDiv.querySelector("h1 img");
+    if (img) {
+        const logoUrl = resolveServerLogo();
+        if (logoUrl) {
+            img.onload = () => { img.style.opacity = "1"; };
+            img.onerror = () => img.remove();
+            img.src = logoUrl;
+        } else {
+            img.remove();
+        }
+    }
 
     // Keep custom progress bar logic
     const progressBar = document.getElementById("progress-bar");

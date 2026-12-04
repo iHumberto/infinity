@@ -203,6 +203,27 @@ const initJellyfinData = (callback) => {
 };
 
 /**
+ * URL of the server banner as Jellyfin itself shows it on its splash screen.
+ * The file name has a build hash (banner-light.<hash>.png) that changes every release,
+ * so it is read from Jellyfin's own .splashLogo rule instead of hard-coded.
+ * @returns {string} absolute URL, or '' if not found
+ */
+const resolveServerLogo = () => {
+    try {
+        const probe = document.createElement('div');
+        probe.className = 'splashLogo';
+        probe.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:1px;';
+        document.body.appendChild(probe);
+        const bg = getComputedStyle(probe).backgroundImage;
+        probe.remove();
+        const m = bg && bg.match(/url\(["']?([^"')]+)["']?\)/);
+        return m ? m[1] : '';
+    } catch (e) {
+        return '';
+    }
+};
+
+/**
  * Creates and displays loading screen
  */
 const initLoadingScreen = () => {
@@ -218,7 +239,7 @@ const initLoadingScreen = () => {
     loadingDiv.innerHTML = `
       <div class="loader-content">
         <h1>
-          <img src="/web/assets/img/banner-light.png" alt="Server Logo" style="opacity: 0;">
+          <img alt="" style="opacity: 0;">
         </h1>
         <div class="progress-container">
           <div class="progress-bar" id="progress-bar" style="width: 0%;"></div>
@@ -229,10 +250,18 @@ const initLoadingScreen = () => {
     `;
     document.body.appendChild(loadingDiv);
 
-    requestAnimationFrame(() => {
-        const img = loadingDiv.querySelector("h1 img");
-        if(img) img.style.opacity = "1";
-    });
+    // Server banner: shown only if it actually loads (no alt text, no broken image)
+    const img = loadingDiv.querySelector("h1 img");
+    if (img) {
+        const logoUrl = resolveServerLogo();
+        if (logoUrl) {
+            img.onload = () => { img.style.opacity = "1"; };
+            img.onerror = () => img.remove();
+            img.src = logoUrl;
+        } else {
+            img.remove();
+        }
+    }
 
     // Keep custom progress bar logic
     const progressBar = document.getElementById("progress-bar");
