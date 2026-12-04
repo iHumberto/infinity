@@ -5,7 +5,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Kodchasan:wght@400;500;600;700&display=swap');
 
 body {
-  font-family: 'Kodchasan', sans-serif !important;
+  font-family: var(--font-family-base, 'Kodchasan', sans-serif) !important;
 }
 
 /* ======================================== */
@@ -857,7 +857,7 @@ div.detailPageContent div.detailSectionContent p, /* General paragraph in detail
 /* Play button text and alignment in mainDetailButtons */
 .mainDetailButtons .material-icons.play_arrow::after {
   content: "Play";
-  font-family: 'Kodchasan';
+  font-family: var(--font-family-base, 'Kodchasan', sans-serif);
   font-size: 16px;
   position: absolute;
   bottom: 16px; 

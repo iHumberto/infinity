@@ -168,7 +168,8 @@ public class InfinityController : ControllerBase
         }
 
         var family = SafeFontFamily(c.FontFamily);
-        sb.Append("  --infinity-font-family: '").Append(family).Append("';\n");
+        // O CSS do tema usa var(--font-family-base, 'Kodchasan', sans-serif) em todo lugar
+        sb.Append("  --font-family-base: '").Append(family).Append("', sans-serif;\n");
         sb.Append(CultureInfo.InvariantCulture, $"  --infinity-slideshow-items: {Math.Clamp(c.SlideshowItems, 1, 100)};\n");
         sb.Append("}\n");
 

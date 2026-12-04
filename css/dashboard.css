@@ -47,7 +47,7 @@
 /* ============================================ */
 
 body.dashboardDocument {
-  font-family: 'Kodchasan', sans-serif !important;
+  font-family: var(--font-family-base, 'Kodchasan', sans-serif) !important;
   background-color: #0F0D14 !important;
   color: #eee !important;
 }
@@ -59,7 +59,7 @@ body.dashboardDocument {
 /* All MUI Typography text — white, Kodchasan font */
 body.dashboardDocument .MuiTypography-root {
   color: #eee !important;
-  font-family: 'Kodchasan', sans-serif !important;
+  font-family: var(--font-family-base, 'Kodchasan', sans-serif) !important;
 }
 
 /* Force Kodchasan on all MUI interactive components */
@@ -82,7 +82,7 @@ body.dashboardDocument input,
 body.dashboardDocument select,
 body.dashboardDocument textarea,
 body.dashboardDocument button {
-  font-family: 'Kodchasan', sans-serif !important;
+  font-family: var(--font-family-base, 'Kodchasan', sans-serif) !important;
 }
 
 /* Subtle/secondary text */

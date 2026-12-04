@@ -40,7 +40,7 @@
   top: calc(50% - 0.5vh); /* Position below info */
   left: 4vw;
   color: #fff;
-  font-family: "Kodchasan", sans-serif;
+  font-family: var(--font-family-base, 'Kodchasan', sans-serif);
   z-index: 5;
   font-weight: 500;
   font-size: 0.9em;
@@ -368,7 +368,7 @@ pointer-events: none;
   left: 4vw;
   text-align: left;
   color: #fff;
-  font-family: "Kodchasan", sans-serif;
+  font-family: var(--font-family-base, 'Kodchasan', sans-serif);
   z-index: 5;
   font-weight: 500;
   display: flex;
@@ -468,7 +468,7 @@ pointer-events: none;
   border: none;
   transition: background-color 0.2s ease-out, opacity 0.3s ease;
   -webkit-tap-highlight-color: #fff0;
-  font-family: "Kodchasan", sans-serif;
+  font-family: var(--font-family-base, 'Kodchasan', sans-serif);
   font-size: 18px;
   white-space: nowrap;
   cursor: pointer;
@@ -575,7 +575,7 @@ pointer-events: none;
 
 /* This is the main container for all rating items */
 .rating-value {
-  font-family: "Kodchasan", sans-serif;
+  font-family: var(--font-family-base, 'Kodchasan', sans-serif);
   display: flex;
   align-items: center;
   font-weight: 500;
