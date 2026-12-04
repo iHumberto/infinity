@@ -2,7 +2,7 @@
  * Infinity loader — injetado pelo plugin no index.html do jellyfin-web.
  * Lê a configuração do servidor (/Infinity/Config) e carrega o tema e o slideshow,
  * todos servidos pelo próprio plugin (/Infinity/Web/...). Sem CDN e sem index.html fixo.
- * Licença: GPLv3 (jellyfin-plugin-infinity)
+ * Licença: GPLv3 (infinity)
  */
 (function () {
     'use strict';

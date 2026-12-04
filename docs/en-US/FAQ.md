@@ -1,98 +1,104 @@
 # ❓ Frequently Asked Questions
 
-> Common questions about the Infinity theme for Jellyfin.
+> Common questions about the Infinity plugin for Jellyfin.
 
 ## Installation
 
-### The theme isn't showing up. What should I check?
+### Infinity doesn't show up in the plugin catalog.
 
-Make sure you completed all steps:
+Check the repository URL in **Dashboard > Plugins > Manage Repositories**. It must be exactly:
 
-1. Did you add the code to `index.html` before `</head>`? Check that the file was saved.
-2. Did you add the `@import` line to the Branding Custom CSS field and click Save?
-3. Try clearing your browser cache (Ctrl+F5 or Cmd+Shift+R).
-4. Open your browser's developer tools (F12) and check the **Console** tab for errors.
+```
+https://github.com/iHumberto/infinity/releases/latest/download/manifest.json
+```
 
-### Can I install Infinity without editing server files?
+Infinity requires Jellyfin **12.4** or newer; older versions don't list it.
 
-No. Infinity needs two things that require server access: adding code to `index.html` and adding a line to the Custom CSS field in Jellyfin's Branding settings. Both need administrator access.
+### I installed the plugin, but the theme doesn't appear.
 
-### Do I need to install anything on my server?
+1. Did you **restart Jellyfin** after installing? Plugins only load on startup.
+2. Reload the page skipping the cache (Ctrl+F5 or Cmd+Shift+R).
+3. Check that **Enable the Infinity theme** is on, in **Dashboard > Plugins > Infinity**.
+4. Look at the Jellyfin log for lines starting with `Infinity:`.
 
-No. Infinity loads entirely from the web (jsDelivr CDN). You don't need to download files, install packages, or run any scripts on your server. You only need to edit two configuration points in Jellyfin.
+### The theme doesn't load and the log says "sem permissão para gravar".
+
+The plugin needs to write one line into Jellyfin's `index.html`, and the Jellyfin user can't write to the web folder. Give it write access to `index.html` in the web folder:
+
+| Installation | Web folder |
+|---|---|
+| Docker (jellyfin/jellyfin) | `/jellyfin/jellyfin-web/` |
+| Docker (linuxserver/jellyfin) | `/usr/share/jellyfin/web/` |
+| Linux packages | `/usr/share/jellyfin/web/` |
+| Windows | `C:\Program Files\Jellyfin\Server\jellyfin-web\` |
+
+If you mount a custom `index.html` read-only in Docker, remove that mount: the plugin replaces it.
+
+### The theme loads twice, or looks wrong after upgrading from 2.x.
+
+The old installation is still active. Remove the Infinity lines from `index.html` (or the custom `index.html` mount) and, in **Dashboard > General > Branding > Custom CSS**, the `@import` line and any `/* ══ INFINITY-CONFIG ══ */` block. See [Upgrading from 2.x](../../README.md#upgrading-from-2x-cdn-method).
+
+### Do I still need to edit `index.html` or the Custom CSS field?
+
+No. The plugin does both jobs. Leave the Custom CSS field free for your own tweaks.
+
+### Does Infinity load anything from the internet?
+
+The theme files are embedded in the plugin and served by your own Jellyfin. Only the default font (Kodchasan) comes from Google Fonts, plus any font URL you configure.
 
 ## Configuration
 
-### Can I use the configuration page and Custom CSS at the same time?
-
-No. The configuration page completely replaces the old method of configuring via Custom CSS. If you had `--infinity-*` variables in the Branding CSS field, they will be ignored — use the configuration page instead.
-
 ### Are settings saved per user?
 
-No. Settings are saved in the browser (localStorage) and apply to everyone who accesses Jellyfin through that browser. To use the same settings on another computer, repeat the configuration there.
+No. Settings are stored on the server and apply to everyone, on every browser and device.
 
-### What happens if I switch browsers or clear browser data?
+### I changed a setting, but other people don't see it.
 
-Settings are saved in the browser's local storage. If you clear your browser data or use a different browser, the settings return to the defaults. Simply go to the configuration page again and reconfigure.
+Changes apply on the next page load. Ask them to reload Jellyfin.
 
-### Why didn't the colors or font change?
+### Why didn't the colors change?
 
-Check that you clicked **Save Settings** after making your changes. Real-time changes are only a preview — they only become permanent after saving.
+Make sure you clicked **Save**. The live preview only shows how it looks on the configuration page; the change is only stored after saving.
+
+If you used Infinity 2.x, also check the Branding Custom CSS field for an old `/* ══ INFINITY-CONFIG ══ */` block: its colors win over the plugin settings.
+
+### Can I still use the Branding Custom CSS field?
+
+Yes. Your Custom CSS loads together with Infinity, so you can use it for small tweaks. The plugin settings are the recommended way to change colors and font.
 
 ## Slideshow
 
-### The slideshow is showing the wrong images or no images.
+### The slideshow shows few or no items.
 
-Check the slide source setting on the configuration page:
-- **Random**: picks from your library. Make sure you have media in your library.
-- **Recently Added**: shows only recently added items. If you haven't added anything lately, it may show few or no items.
-- **Manual List**: check that the IDs in `list.txt` are correct and the file is in the right folder.
+Check the source on the configuration page:
+- **Recently added**: only recent items. If nothing was added lately, it may show few.
+- **Random**: needs movies or series in your libraries.
+- **Manual list**: check the IDs. Invalid IDs are ignored.
 
-### How many slides can the slideshow show?
+### The slideshow appears a moment after the page loads.
 
-Between 1 and 100. The default is 16. More slides use more browser memory — if the page feels slow, reduce the count.
+That's expected: it loads the items from the server after the home page appears, usually in about a second.
 
 ### Can I turn off the slideshow?
 
-To completely remove the slideshow, remove the slideshow-related lines from `index.html`:
-- `<link rel="stylesheet" href="...slideshowpure.css">`
-- `<script defer src="...slideshowpure.js"></script>`
-- `<script src="...clickableSlideshow.js"></script>`
-
-The rest of the theme will continue to work normally.
+Yes. Turn off **Home page slideshow** in the **General** section and save. The rest of the theme keeps working.
 
 ## Updates
 
-### How do I update to the latest version?
+### How do I update?
 
-Infinity loads from jsDelivr CDN using the `@main` branch. Updates are automatic — when a new version is released on the `main` branch, jsDelivr serves the new files. You may need to clear your browser cache (Ctrl+F5) to see changes immediately.
+Jellyfin shows new versions in **Dashboard > Plugins**. Install the update and restart Jellyfin. With automatic plugin updates enabled, Jellyfin does it on its own.
 
-### Can I use a specific version instead of always getting the latest?
+### Does the theme survive Jellyfin updates?
 
-Yes. Instead of `@main` in the URLs, you can use a specific version tag like `@v1.0.1`. This freezes the theme at that version. However, this means you won't receive updates or fixes.
-
-### How do I know when there's an update?
-
-Check the project repository: [forgejo.humbertof.dev/Humberto/infinity](https://forgejo.humbertof.dev/Humberto/infinity/). New releases are tagged with version numbers.
+Yes. The plugin re-inserts its tag in `index.html` on every startup, so a Jellyfin update that ships a new `index.html` is handled automatically.
 
 ## Troubleshooting
 
-### The admin dashboard looks broken or unstyled.
+### The admin dashboard is unstyled.
 
-Make sure the `dashboard.css` link is correctly placed in `index.html`. The admin panel styling is loaded separately from the main theme — if this link is missing or wrong, the admin pages won't have the theme applied.
-
-### Some pages don't show the theme.
-
-The main theme (`finity-complete.css`) is loaded through Jellyfin's Custom CSS field, which applies to most pages. However, the admin dashboard pages need the separate `dashboard.css` loaded from `index.html`. Make sure both are configured.
-
-### The console shows errors about "marked" or "DOMPurify".
-
-These are external libraries the slideshow needs. Make sure the `<script>` tags for `marked` and `dompurify` are placed **before** the `slideshowpure.js` tag in `index.html`. The order matters — the slideshow script depends on these libraries being loaded first.
+Check that **Theme in the admin dashboard** is on in the **General** section.
 
 ### I'm getting a Content Security Policy (CSP) error.
 
-If your Jellyfin has a custom CSP configuration, you may need to allow resources from:
-- `https://cdn.jsdelivr.net` (for Infinity files)
-- `https://fonts.googleapis.com` (if using Google Fonts)
-
-Check your reverse proxy or Jellyfin configuration if you use CSP headers.
+If your reverse proxy sends CSP headers, allow `https://fonts.googleapis.com` and `https://fonts.gstatic.com` (Kodchasan and Google Fonts), plus the host of any font URL you configure. The theme files come from your own server.

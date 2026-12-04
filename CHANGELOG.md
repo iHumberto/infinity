@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to Infinity. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [3.0.0] - 2026-12-04
+
+Infinity is now a **Jellyfin plugin**. Install it from the plugin catalog; no more `index.html` editing, Custom CSS or CDN.
+
+### Added
+- Jellyfin plugin (Jellyfin 12.4+, .NET 10): injects one `<script>` into `index.html` on every startup, so the theme survives Jellyfin updates.
+- Theme files embedded in the plugin and served by Jellyfin at `/Infinity/Web/`.
+- Official configuration page in **Dashboard > Plugins > Infinity**: general toggles, 10 colors with live preview, font, slideshow. Settings are stored on the server and apply to every user and device.
+- Plugin repository: `https://github.com/iHumberto/infinity/releases/latest/download/manifest.json`.
+
+### Changed
+- The accent color now drives the whole interface: the dashboard had 27 hard-coded purple values, and the lighter/transparent shades are now derived from the chosen color.
+- The font setting now applies everywhere (`--font-family-base`); Kodchasan was hard-coded in 9 rules.
+- The old configuration page injected into the dashboard is disabled when the plugin is present.
+
+### Fixed
+- Black bar above the slideshow on the home page (Jellyfin 12.4).
+- Slideshow rendered below the home sections right after logging in.
+- "Branding" item misaligned in the dashboard side menu (Jellyfin 12.4).
+
+### Upgrading from 2.x
+Remove the Infinity lines from `index.html` (or the custom `index.html` mount), and from the Branding Custom CSS remove the `@import` line and any `/* ══ INFINITY-CONFIG ══ */` block. See the README.
+
+## [2.0.0]
+
+Last version installed through `index.html` + Branding Custom CSS (jsDelivr CDN).

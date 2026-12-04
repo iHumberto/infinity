@@ -1,106 +1,81 @@
-# ⚙️ Configuração do Tema Infinity
+# 🎨 Personalizando o tema Infinity
 
-> Acesse o painel de controle do tema e personalize cores, fonte e slideshow sem editar arquivos.
+> Mude cores, fonte e slideshow pelo painel, sem editar nenhum arquivo.
 
 ## O que é
 
-A página de configuração do Infinity permite que você — administrador do servidor Jellyfin — personalize a aparência do tema diretamente pelo painel de controle. Antes, para mudar as cores ou ajustar o slideshow, você precisava editar o CSS manualmente. Agora tudo está reunido em um só lugar, com seletores de cor visuais e ajustes em tempo real.
+A página de configuração do Infinity permite ao administrador do servidor personalizar o tema pelo painel. A configuração fica **no servidor**, então vale para todos os usuários, navegadores e aparelhos.
 
-Você pode:
-- Mudar as **cores do tema** (fundo, texto, destaque, cards, botões e mais).
-- Escolher uma **fonte personalizada** para o tema.
-- Ajustar o **comportamento do slideshow** da página inicial.
-- Escolher **de onde vêm as imagens** do slideshow — aleatório, últimos adicionados ou uma lista sua.
+## Abrindo a página de configuração
 
-## Como usar
+1. Entre como **administrador**.
+2. Abra o **Painel**.
+3. Clique em **Infinity** no menu lateral, ou vá em **Plugins > Infinity**.
 
-### Antes de começar
+A página tem cinco seções: **Geral**, **Cores**, **Fonte**, **Slideshow** e **Sobre**. Clique em **Salvar** para aplicar; quem já está com o Jellyfin aberto vê a mudança ao recarregar a página.
 
-- Você precisa ter o tema Infinity instalado no seu Jellyfin.
-- Você precisa estar logado como **administrador** (a página de configuração só aparece para admins).
+## Geral
 
-### Acessando a página de configuração
+| Opção | O que faz |
+|---|---|
+| Ativar o tema Infinity | Desligado, o Jellyfin volta ao visual padrão (o plugin continua instalado) |
+| Tema no painel de administração | Aplica as cores do Infinity ao painel, à configuração e à página de plugins |
+| Slideshow na página inicial | Destaques em tela cheia no topo da home |
+| Títulos de episódios clicáveis | Na grade de episódios, o título abre a página do episódio |
 
-1. No Jellyfin, abra o **Painel de Controle** (Dashboard).
-2. No menu lateral, role até a seção **Servidor**.
-3. Clique em **🎨 Infinity**.
+## Cores
 
-A página de configuração será carregada no lugar do conteúdo do painel.
-
-### Personalizando as cores
-
-A seção **🎨 Cores do Tema** mostra 10 cores que você pode alterar:
+Dez cores que você pode mudar:
 
 | Cor | O que afeta |
-|-----|-------------|
-| Fundo da página | Cor de fundo geral do tema |
-| Cor do texto | Textos principais da interface |
-| Cor de destaque | Links, seleções, barras de progresso |
-| Fundo dos cards | Cor de fundo dos blocos de conteúdo |
-| Fundo do header | Cor da barra superior |
-| Fundo da sidebar | Cor do menu lateral |
-| Fundo dos botões | Cor de fundo dos botões |
-| Cor de aviso | Cor de ações de alerta/perigo |
-| Borda de seleção | Cor do contorno ao selecionar itens |
-| Fundo dos campos | Cor de fundo de inputs e campos de texto |
+|---|---|
+| Fundo | Fundo geral |
+| Texto | Texto principal da interface |
+| Destaque | Links, botões, seleções, barras de progresso, chaves, barra de rolagem |
+| Fundo dos cards | Fundo dos blocos de conteúdo |
+| Cabeçalho | Barra do topo |
+| Barra lateral | Menu da esquerda |
+| Botões | Fundo dos botões |
+| Aviso | Alertas e ações perigosas |
+| Borda de seleção | Contorno de itens selecionados ou em foco, checkboxes |
+| Campos de texto | Fundo dos campos de digitação |
 
-Para alterar uma cor:
-1. Clique no **quadrado colorido** — o navegador abre um seletor visual com gradiente.
-2. Escolha a cor desejada.
-3. Ou digite diretamente no campo de texto ao lado (aceita formatos como `#9400D3`, `rgb(148,0,211)`, `rgba(148,0,211,0.8)`).
+Para mudar uma cor, clique no **quadrado colorido** para abrir o seletor, ou digite no campo de texto. Formatos aceitos: `#RGB`, `#RRGGBB`, `#RRGGBBAA`, `rgb()` e `rgba()`. Um valor inválido ganha contorno vermelho e não é salvo.
 
-> A mudança é aplicada **na hora** para você ver como fica. Nada é salvo até você clicar em **Salvar Configurações**.
+A página mostra uma **prévia ao vivo** enquanto você edita, para testar as cores antes de salvar. Os tons mais claros e transparentes do destaque (hover, itens selecionados, barras de progresso) são calculados a partir da cor escolhida.
 
-### Trocando a fonte
+## Fonte
 
-Na seção **🔤 Fonte Customizada**:
-1. Cole a URL de um arquivo de fonte `.woff` no campo **URL da fonte**. Pode ser um link externo (ex: Google Fonts) ou um caminho dentro do servidor (ex: `/web/fonts/minha-fonte.woff`).
-2. No campo **Nome da família tipográfica**, digite o nome da fonte (ex: `Open Sans`).
-3. Deixe a URL em branco para usar a fonte padrão do tema (Kodchasan).
+1. **Família da fonte:** o nome da fonte, por exemplo `Inter` ou `Poppins`.
+2. **URL da folha de fonte (opcional):** um link `https://` para uma folha de estilo que define a fonte, por exemplo `https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap`.
 
-### Configurando o slideshow
+Deixe a URL vazia para usar uma fonte que já esteja disponível, ou a padrão **Kodchasan**.
 
-Na seção **🖼️ Slideshow** você controla o carrossel de imagens da página inicial:
+> 💡 No Google Fonts, escolha a fonte, clique em **Get embed code** e copie só a URL dentro de `href="..."`.
 
-| Campo | O que faz | Mínimo | Máximo |
-|-------|-----------|--------|--------|
-| Quantidade de slides | Quantas imagens giram no carrossel | 1 | 100 |
-| Intervalo (segundos) | Tempo entre a troca de slides | 1 | 300 |
-| Duração do fade (ms) | Tempo da transição entre slides | 0 | 10.000 |
-| Duração Ken Burns (seg) | Tempo do efeito de zoom nas imagens | 1 | 60 |
+## Slideshow
 
-E três opções de liga/desliga:
-- **Esconder logo** — Oculta o logo da mídia no slide.
-- **Mostrar título** — Mostra o nome da mídia como texto.
-- **Animação Ken Burns** — Ativa/desativa o efeito de zoom suave nas imagens.
+| Opção | O que faz | Mín. | Máx. |
+|---|---|---|---|
+| Quantidade de itens | Quantos itens giram no slideshow | 1 | 100 |
+| Intervalo (segundos) | Tempo entre um slide e outro | 1 | 300 |
+| Transição (ms) | Tempo do esmaecimento entre slides | 0 | 10.000 |
+| Ken Burns (segundos) | Duração do zoom lento no fundo | 1 | 60 |
 
-### Escolhendo a origem dos slides
+E três opções de ligar/desligar:
+- **Animação Ken Burns** — zoom lento na imagem de fundo.
+- **Mostrar o título em texto** — mostra o nome do item.
+- **Esconder o logo do título** — esconde a imagem do logo do item.
 
-Na mesma seção, abaixo dos controles, você escolhe **de onde vêm as imagens**:
+### Origem dos itens
 
-**🔀 Aleatório (Random)** — Padrão. Escolhe filmes e séries aleatórios da sua biblioteca.
+- **Adicionados recentemente** — padrão. Os filmes e séries mais novos.
+- **Aleatório** — filmes e séries aleatórios da biblioteca.
+- **Lista manual de IDs** — você escolhe exatamente o que aparece. Surge uma caixa de texto: um ID por linha, ou separados por vírgula. IDs inválidos são ignorados.
 
-**🆕 Adicionados Recentemente** — Usa as mídias mais recentes, em ordem de adição. Ideal para destacar o que há de novo no servidor.
+> 💡 **Como achar o ID de um item:** abra a página do filme ou da série. O ID está na barra de endereço, depois de `id=`: `.../details?id=a1b2c3d4...`.
 
-**📋 Lista Manual** — Você define exatamente quais mídias aparecem. Ao selecionar esta opção, aparece uma caixa de texto onde você cola os IDs:
-- Um ID por linha, ou separados por vírgula.
-- IDs inválidos são ignorados automaticamente.
-- Exemplo:
-  ```
-  a1b2c3d4e5f6
-  b2c3d4e5f6a1
-  c3d4e5f6a1b2
-  ```
+## Salvar e restaurar
 
-> 💡 **Como encontrar o ID de uma mídia?** Acesse a página de detalhes do filme/série. O ID aparece no final da URL: `.../details?id=a1b2c3d4e5f6`.
-
-### Salvando ou restaurando
-
-- **💾 Salvar Configurações** — Grava todas as alterações. Elas serão mantidas mesmo se você reiniciar o servidor ou limpar o cache.
-- **🔄 Restaurar Padrões** — Volta todas as cores, fonte e configurações do slideshow para os valores originais do tema Infinity.
-
-## Dicas
-
-- Use a prévia em tempo real para experimentar cores antes de salvar.
-- Se não gostar de uma alteração, clique em **Restaurar Padrões** para voltar ao tema original.
-- A página de configuração só é visível para contas de administrador — usuários comuns não a veem.
+- **Salvar** — grava a configuração no servidor. Ela sobrevive a reinícios e atualizações do Jellyfin.
+- **Restaurar padrões** — preenche o formulário com os valores originais do Infinity. Clique em **Salvar** depois para aplicar.

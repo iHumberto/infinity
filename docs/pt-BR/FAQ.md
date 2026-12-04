@@ -1,98 +1,104 @@
-# ❓ Perguntas Frequentes
+# ❓ Perguntas frequentes
 
-> Dúvidas comuns sobre o tema Infinity para Jellyfin.
+> Dúvidas comuns sobre o plugin Infinity para Jellyfin.
 
 ## Instalação
 
-### O tema não está aparecendo. O que devo verificar?
+### O Infinity não aparece no catálogo de plugins.
 
-Certifique-se de que completou todos os passos:
+Confira a URL do repositório em **Painel > Plugins > Gerenciar Repositórios**. Ela precisa ser exatamente:
 
-1. Você adicionou o código no `index.html` antes de `</head>`? Verifique se o arquivo foi salvo.
-2. Você adicionou a linha `@import` no campo de CSS Customizado do Branding e clicou em Salvar?
-3. Tente limpar o cache do navegador (Ctrl+F5 ou Cmd+Shift+R).
-4. Abra as ferramentas de desenvolvedor do navegador (F12) e verifique a aba **Console** para erros.
+```
+https://github.com/iHumberto/infinity/releases/latest/download/manifest.json
+```
 
-### Posso instalar o Infinity sem editar arquivos do servidor?
+O Infinity exige o Jellyfin **12.4** ou mais novo; versões antigas não o listam.
 
-Não. O Infinity precisa de duas coisas que exigem acesso ao servidor: adicionar código no `index.html` e adicionar uma linha no campo de CSS Customizado nas configurações de Branding do Jellyfin. Ambas precisam de acesso de administrador.
+### Instalei o plugin, mas o tema não aparece.
 
-### Preciso instalar algo no meu servidor?
+1. Você **reiniciou o Jellyfin** depois de instalar? Plugins só carregam na inicialização.
+2. Recarregue a página ignorando o cache (Ctrl+F5 ou Cmd+Shift+R).
+3. Confira se **Ativar o tema Infinity** está ligado em **Painel > Plugins > Infinity**.
+4. Procure no log do Jellyfin as linhas que começam com `Infinity:`.
 
-Não. O Infinity é carregado inteiramente da internet (CDN jsDelivr). Você não precisa baixar arquivos, instalar pacotes nem executar scripts no servidor. Só precisa editar dois pontos de configuração no Jellyfin.
+### O tema não carrega e o log diz "sem permissão para gravar".
+
+O plugin precisa gravar uma linha no `index.html` do Jellyfin, e o usuário do Jellyfin não consegue escrever na pasta web. Dê permissão de escrita no `index.html` da pasta web:
+
+| Instalação | Pasta web |
+|---|---|
+| Docker (jellyfin/jellyfin) | `/jellyfin/jellyfin-web/` |
+| Docker (linuxserver/jellyfin) | `/usr/share/jellyfin/web/` |
+| Pacotes Linux | `/usr/share/jellyfin/web/` |
+| Windows | `C:\Program Files\Jellyfin\Server\jellyfin-web\` |
+
+Se você monta um `index.html` customizado no Docker, remova essa montagem: o plugin substitui ela.
+
+### O tema carrega duas vezes, ou fica estranho depois de atualizar da 2.x.
+
+A instalação antiga ainda está ativa. Tire as linhas do Infinity do `index.html` (ou a montagem do `index.html` customizado) e, em **Painel > Geral > Marca > CSS personalizado**, a linha `@import` e qualquer bloco `/* ══ INFINITY-CONFIG ══ */`. Veja [Atualizando da 2.x](../../README.pt-BR.md#atualizando-da-2x-método-via-cdn).
+
+### Ainda preciso editar o `index.html` ou o CSS personalizado?
+
+Não. O plugin faz as duas coisas. Deixe o campo de CSS personalizado livre para os seus próprios ajustes.
+
+### O Infinity baixa algo da internet?
+
+Os arquivos do tema vêm embutidos no plugin e são servidos pelo seu próprio Jellyfin. Só a fonte padrão (Kodchasan) vem do Google Fonts, além de qualquer URL de fonte que você configurar.
 
 ## Configuração
 
-### Posso usar a página de configuração e o CSS Customizado ao mesmo tempo?
+### A configuração é por usuário?
 
-Não. A página de configuração substitui completamente o método antigo de configurar via CSS customizado. Se você tinha variáveis `--infinity-*` no campo de CSS do Branding, elas serão ignoradas — use a página de configuração no lugar.
+Não. Ela fica no servidor e vale para todo mundo, em qualquer navegador e aparelho.
 
-### As configurações são salvas por usuário?
+### Mudei uma opção, mas os outros não veem.
 
-Não. As configurações são salvas no navegador (localStorage) e se aplicam a todos que acessam o Jellyfin por este navegador. Para aplicar as mesmas configurações em outro computador, repita o processo lá.
+As mudanças valem no próximo carregamento da página. Peça para recarregarem o Jellyfin.
 
-### O que acontece se eu trocar de navegador ou limpar os dados?
+### Por que as cores não mudaram?
 
-As configurações são salvas no armazenamento local do navegador. Se você limpar os dados do navegador ou usar outro navegador, as configurações voltam aos padrões. Basta acessar a página novamente e reconfigurar.
+Confira se você clicou em **Salvar**. A prévia ao vivo só mostra o resultado na página de configuração; a mudança só é gravada depois de salvar.
 
-### Por que as cores ou fonte não mudaram?
+Se você usou o Infinity 2.x, confira também se o CSS personalizado do Branding ainda tem um bloco `/* ══ INFINITY-CONFIG ══ */`: as cores dele vencem a configuração do plugin.
 
-Verifique se você clicou em **Salvar Configurações** após fazer as alterações. Alterações em tempo real são apenas uma prévia — só são permanentes após salvar.
+### Ainda posso usar o CSS personalizado do Branding?
+
+Sim. O seu CSS personalizado carrega junto com o Infinity, então serve para pequenos ajustes. A configuração do plugin é o jeito recomendado de mudar cores e fonte.
 
 ## Slideshow
 
-### O slideshow está mostrando imagens erradas ou nenhuma imagem.
+### O slideshow mostra poucos itens ou nenhum.
 
-Verifique a origem dos slides na página de configuração:
-- **Aleatório**: escolhe itens da sua biblioteca. Certifique-se de que há mídias nela.
-- **Adicionados Recentemente**: mostra apenas itens adicionados recentemente. Se você não adicionou nada ultimamente, pode mostrar poucos ou nenhum item.
-- **Lista Manual**: verifique se os IDs no `list.txt` estão corretos e se o arquivo está na pasta certa.
+Confira a origem na página de configuração:
+- **Adicionados recentemente**: só itens recentes. Se nada foi adicionado há um tempo, pode mostrar poucos.
+- **Aleatório**: precisa de filmes ou séries nas bibliotecas.
+- **Lista manual**: confira os IDs. IDs inválidos são ignorados.
 
-### Quantos slides o slideshow pode mostrar?
+### O slideshow aparece um instante depois da página.
 
-Entre 1 e 100. O padrão é 16. Mais slides usam mais memória do navegador — se a página parecer lenta, reduza a quantidade.
+É esperado: ele busca os itens no servidor depois que a home aparece, geralmente em cerca de um segundo.
 
-### Posso desligar o slideshow?
+### Dá para desligar o slideshow?
 
-Para remover completamente o slideshow, remova as linhas relacionadas do `index.html`:
-- `<link rel="stylesheet" href="...slideshowpure.css">`
-- `<script defer src="...slideshowpure.js"></script>`
-- `<script src="...clickableSlideshow.js"></script>`
-
-O restante do tema continuará funcionando normalmente.
+Sim. Desligue **Slideshow na página inicial** na seção **Geral** e salve. O resto do tema continua funcionando.
 
 ## Atualizações
 
-### Como atualizo para a versão mais recente?
+### Como atualizo?
 
-O Infinity carrega da CDN jsDelivr usando a branch `@main`. As atualizações são automáticas — quando uma nova versão é lançada na branch `main`, o jsDelivr serve os novos arquivos. Você pode precisar limpar o cache do navegador (Ctrl+F5) para ver as mudanças imediatamente.
+O Jellyfin mostra as versões novas em **Painel > Plugins**. Instale a atualização e reinicie o Jellyfin. Com a atualização automática de plugins ligada, o Jellyfin faz isso sozinho.
 
-### Posso usar uma versão específica em vez de sempre pegar a mais recente?
+### O tema sobrevive às atualizações do Jellyfin?
 
-Sim. Em vez de `@main` nas URLs, você pode usar uma tag de versão específica como `@v1.0.1`. Isso congela o tema naquela versão. No entanto, você não receberá atualizações ou correções.
+Sim. O plugin coloca a tag de volta no `index.html` em toda inicialização, então uma atualização do Jellyfin que traz um `index.html` novo é resolvida sozinha.
 
-### Como sei quando há uma atualização?
+## Problemas
 
-Acesse o repositório do projeto: [forgejo.humbertof.dev/Humberto/infinity](https://forgejo.humbertof.dev/Humberto/infinity/). Novas versões são marcadas com tags de versão.
+### O painel de administração está sem o tema.
 
-## Solução de problemas
+Confira se **Tema no painel de administração** está ligado na seção **Geral**.
 
-### O painel admin parece quebrado ou sem estilo.
+### Aparece um erro de Content Security Policy (CSP).
 
-Verifique se o link do `dashboard.css` está correto no `index.html`. O estilo do painel admin é carregado separadamente do tema principal — se este link estiver faltando ou errado, as páginas admin não terão o tema aplicado.
-
-### Algumas páginas não mostram o tema.
-
-O tema principal (`finity-complete.css`) é carregado pelo campo de CSS Customizado do Jellyfin, que se aplica à maioria das páginas. No entanto, as páginas do painel admin precisam do `dashboard.css` separado, carregado pelo `index.html`. Certifique-se de que ambos estão configurados.
-
-### O console mostra erros sobre "marked" ou "DOMPurify".
-
-Estas são bibliotecas externas que o slideshow precisa. Certifique-se de que as tags `<script>` do `marked` e `dompurify` estão **antes** da tag do `slideshowpure.js` no `index.html`. A ordem importa — o script do slideshow depende dessas bibliotecas serem carregadas primeiro.
-
-### Estou recebendo um erro de Content Security Policy (CSP).
-
-Se seu Jellyfin tem uma configuração CSP personalizada, você pode precisar permitir recursos de:
-- `https://cdn.jsdelivr.net` (para arquivos do Infinity)
-- `https://fonts.googleapis.com` (se estiver usando Google Fonts)
-
-Verifique seu reverse proxy ou a configuração do Jellyfin se você usa cabeçalhos CSP.
+Se o seu proxy reverso envia cabeçalhos CSP, libere `https://fonts.googleapis.com` e `https://fonts.gstatic.com` (Kodchasan e Google Fonts), além do host de qualquer URL de fonte que você configurar. Os arquivos do tema vêm do seu próprio servidor.

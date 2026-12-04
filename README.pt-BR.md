@@ -11,7 +11,7 @@
 
 # Infinity
 
-Tema customizado para Jellyfin, baseado no [Finity](https://github.com/prism2001/finity) por prism2001.
+Tema customizado para Jellyfin, baseado no [Finity](https://github.com/prism2001/finity) por prism2001, distribuído como **plugin do Jellyfin**: instale pelo catálogo de plugins, configure pelo painel, e ele continua funcionando depois das atualizações do Jellyfin.
 
 ## O que muda em relação ao Finity
 
@@ -41,7 +41,7 @@ Palheta inteira refeita com roxo `#9400D3` como cor primária:
 - Máscara cobre a área de texto (60vw)
 - Temporadas em slider horizontal ocupando 94% da tela
 - Episódios em grid com 94% de largura, navegável por setas e touch
-- Fonte alterada para **Kodchasan**
+- Fonte alterada para **Kodchasan** (configurável)
 
 ### 🎬 Slideshow
 
@@ -55,7 +55,7 @@ Palheta inteira refeita com roxo `#9400D3` como cor primária:
 
 ### 🖥️ Dashboard e páginas de admin
 
-O tema também estiliza a Dashboard de administração (páginas que o CSS customizado do Branding não alcança), usando um arquivo separado (`dashboard.css` carregado no `index.html`):
+O tema também estiliza a Dashboard de administração, que o campo de CSS customizado do Branding não alcança:
 
 - Fundo roxo escuro em todas as páginas de admin
 - **Painel lateral (sidebar)**: fundo roxo opaco (`#0D0A14`), itens de navegação com formato pill, texto branco, hover roxo com texto preservado, espaçamento entre seções
@@ -65,83 +65,55 @@ O tema também estiliza a Dashboard de administração (páginas que o CSS custo
 - **Botões**: formato pill em todos os botões (padrão, submit, warning, outlined, text)
 - **Páginas de plugins, metadata manager e configuração** com o mesmo tema visual
 
-> Veja a seção [Instalação](#instalação) para configurar o `dashboard.css` corretamente.
-
 ## Instalação
 
-O Infinity usa **dois arquivos CSS** com responsabilidades diferentes:
+O Infinity é um plugin comum do Jellyfin. Precisa do **Jellyfin 12.4** ou mais novo.
 
-| Arquivo | Onde carregar | Páginas que afeta |
-|---|---|---|
-| `finity-complete.css` | Dashboard > Geral > Branding > CSS Customizado | Home, detalhes, listas, player (páginas do usuário) |
-| `dashboard.css` | No `<head>` do `index.html` | Dashboard, admin, configurações, plugins |
+### 1. Adicione o repositório
 
-> O campo de CSS Customizado do Branding **não** injeta CSS nas páginas de admin/dashboard do Jellyfin — por isso o `dashboard.css` precisa ir no `index.html`.
+1. Abra **Painel > Plugins** e clique em **Gerenciar Repositórios**.
+2. Adicione um repositório novo:
+   - **Nome:** `Infinity`
+   - **URL:** `https://github.com/iHumberto/infinity/releases/latest/download/manifest.json`
+3. Salve.
 
-### 1. Index.html
+### 2. Instale o plugin
 
-Cole no final do `<head>` do `index.html` do Jellyfin (antes de `</head>`):
+1. De volta em **Painel > Plugins**, use o filtro **Disponível** e encontre o **Infinity**.
+2. Clique nele e escolha **Instalar**.
+3. **Reinicie o Jellyfin** (Painel > Reiniciar, ou reinicie o container/serviço).
+4. Recarregue a página no navegador. O tema, o slideshow e o visual do painel entram sozinhos.
 
-```html
-<!-- Infinity — Dashboard styles (admin/config pages) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/css/dashboard.css">
+Pronto: sem editar `index.html`, sem CSS customizado, sem CDN.
 
-<!-- Infinity — Slideshow (home page) -->
-<script src="https://cdn.jsdelivr.net/npm/marked@15.0.11/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.5/dist/purify.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/css/slideshowpure.css">
-<script defer src="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/js/slideshowpure.js"></script>
-<script async src="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/js/clickableTitles.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/js/clickableSlideshow.js"></script>
-```
+### Instalação manual
 
-### 2. CSS Customizado (Branding)
+Baixe o `infinity_X.Y.Z.zip` do [último release](https://github.com/iHumberto/infinity/releases/latest), extraia numa pasta chamada `Infinity_X.Y.Z.0` dentro do diretório `plugins` do Jellyfin (no Docker: `/config/plugins/`) e reinicie o Jellyfin.
 
-No Jellyfin, vá em **Dashboard > Geral > Branding/Marca** e cole no campo **CSS Customizado**:
+### Como funciona
 
-```css
-@import url('https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/css/finity-complete.css');
-```
+A cada inicialização, o plugin insere **uma** tag `<script>` no `index.html` do Jellyfin, entre os marcadores `<!-- infinity:begin -->` e `<!-- infinity:end -->`. Esse script lê a configuração do servidor e carrega os arquivos do tema, que vêm embutidos no plugin e são servidos em `/Infinity/Web/`. Como isso acontece em toda inicialização, o tema sobrevive às atualizações do Jellyfin que trazem um `index.html` novo.
 
-> **Importante:** O `finity-complete.css` deve ser carregado SOMENTE via campo de CSS customizado, **não** no `index.html`. 
+> **Permissões:** o Jellyfin precisa poder gravar na própria pasta web (`/jellyfin/jellyfin-web` na imagem Docker oficial). É o padrão na imagem oficial e nos pacotes Debian/Ubuntu. Se o log mostrar `Infinity: sem permissão para gravar`, dê ao usuário do Jellyfin permissão de escrita no `index.html`.
 
-### 3. Configuração do Slideshow
+### Atualizando da 2.x (método via CDN)
 
-A partir da v1.1.0, o slideshow é configurado diretamente pela interface do Jellyfin. Acesse **Dashboard > Plugins > Infinity** e escolha:
+Antes de instalar o plugin, remova a instalação antiga, senão o tema carrega duas vezes:
 
-- **Aleatório (Random)**: seleciona filmes e séries aleatórios da biblioteca
-- **Adicionados Recentemente**: usa as mídias mais recentes (ordem de exibição aleatória)
-- **Lista Manual**: cole os IDs das mídias que devem aparecer no slideshow
+1. Tire as linhas do Infinity do `index.html` (ou remova a montagem do `index.html` customizado no `docker-compose.yaml`).
+2. Em **Painel > Geral > Marca > CSS personalizado**, apague a linha `@import` e, se existir, o bloco que começa com `/* ══ INFINITY-CONFIG ══ */` (salvo pela página de configuração antiga; as cores com `!important` dele passariam por cima da configuração do plugin).
+3. Opcional: a página de configuração antiga guardava as opções no `localStorage` de cada navegador; o plugin ignora isso e usa a configuração do servidor.
 
-> O antigo arquivo `list.txt` não é mais necessário. Toda a configuração do slideshow (quantidade de itens, intervalo, animações) é feita na página Infinity do painel de controle.
+## ⚙️ Configuração
 
-👉 [Guia completo de configuração](docs/pt-BR/CUSTOMIZATION.md)
+Vá em **Painel > Plugins > Infinity** (também no menu lateral do painel). A configuração fica no servidor e vale para **todos os usuários e aparelhos**:
 
-## Dica — Docker
-
-Crie uma pasta `custom` junto ao `docker-compose.yaml` e monte os arquivos:
-
-```
-- ./custom/index.html:/jellyfin/jellyfin-web/index.html
-- ./custom/list.txt:/jellyfin/jellyfin-web/list.txt
-```
-
-<img src="screenshots/Screenshot_07.png" title="Directory tip" width="auto"/>
-
-## ⚙️ Personalização
-
-A partir da v1.1.0, cores, fonte e comportamento do slideshow são configurados diretamente pela interface do Jellyfin — sem editar CSS manualmente.
-
-Acesse **Dashboard > Plugins > Infinity** para:
-
-- 🎨 **Cores do tema** — 10 seletores de cor com preview em tempo real (hex, rgb, rgba)
-- 🔤 **Fonte customizada** — URL de arquivo `.woff` e nome da família tipográfica
-- 🖼️ **Slideshow** — quantidade de slides, intervalo, fade, animação Ken Burns
-- 📋 **Origem dos slides** — aleatório, adicionados recentemente ou lista manual de IDs
+- **Geral** — liga e desliga o tema, o tema do painel, o slideshow e os títulos de episódio clicáveis
+- **Cores** — 10 cores com seletor e prévia ao vivo (hex, rgb, rgba)
+- **Fonte** — qualquer família de fonte, mais uma URL de folha de estilo opcional (ex.: Google Fonts)
+- **Slideshow** — origem (adicionados recentemente, aleatório ou lista manual de IDs), quantidade, intervalo, transição, animação Ken Burns, título e logo
 
 👉 [Guia completo de configuração](docs/pt-BR/CUSTOMIZATION.md)
-
-> As variáveis CSS `--infinity-*` usadas em versões anteriores foram descontinuadas. Toda configuração agora é feita na página do painel.
 
 ## Screenshots
 
@@ -159,9 +131,20 @@ Acesse **Dashboard > Plugins > Infinity** para:
 
 ## 📚 Documentação
 
-- [Guia de Uso](docs/pt-BR/USAGE.md) — como instalar e usar o tema
-- [Guia de Customização](docs/pt-BR/CUSTOMIZATION.md) — como customizar cores, fontes e slideshow
+- [Guia de uso](docs/pt-BR/USAGE.md) — instalação e primeiros passos
+- [Guia de personalização](docs/pt-BR/CUSTOMIZATION.md) — cores, fonte e slideshow
 - [FAQ](docs/pt-BR/FAQ.md) — perguntas frequentes
+- [Changelog](CHANGELOG.md)
+
+## Compilando a partir do código
+
+```bash
+npm run build                      # recria js/slideshowpure.js a partir de js/modules/
+node test/run-tests.js             # testes do tema
+dotnet build plugin/Jellyfin.Plugin.Infinity -c Release   # DLL do plugin (SDK .NET 10)
+```
+
+O plugin embute o `css/` e o `js/` deste repositório na compilação, então os arquivos do tema são a única fonte da verdade.
 
 ## Licença
 

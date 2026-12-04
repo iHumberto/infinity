@@ -1,101 +1,59 @@
 # 🚀 How to Install and Use Infinity
 
-> A step-by-step guide to install the Infinity theme on your Jellyfin server.
+> A step-by-step guide to install the Infinity plugin on your Jellyfin server.
 
 ## What is Infinity
 
-Infinity is a custom theme that changes how your Jellyfin looks. It gives you a dark purple design, an animated slideshow on the home page, and a matching style for the admin panel. Everything is loaded from the web — you don't need to download or install anything on your server.
+Infinity is a Jellyfin plugin that changes how your Jellyfin looks. It gives you a dark purple design, an animated slideshow on the home page, and a matching style for the admin panel. Everything is configured from the dashboard, and the settings apply to every user and device.
 
 ## Before you start
 
-- You need access to the Jellyfin server files. This usually means access to the machine where Jellyfin is installed.
-- You need to be able to edit the `index.html` file inside Jellyfin's web folder.
-- You need administrator access to Jellyfin's dashboard.
+- **Jellyfin 12.4** or newer.
+- An **administrator** account.
+- Jellyfin must be able to write to its web folder. This is the default for the official Docker image and the Debian/Ubuntu packages (see the [FAQ](FAQ.md#the-theme-doesnt-load-and-the-log-says-sem-permissão-para-gravar)).
 
 ## Installation
 
-### Step 1: Find the web folder
+### Step 1: Add the Infinity repository
 
-The Jellyfin web folder location depends on how you installed Jellyfin:
+1. Open the Jellyfin **Dashboard**.
+2. Go to **Plugins** and click **Manage Repositories**.
+3. Click **+** (add) and fill in:
+   - **Name:** `Infinity`
+   - **URL:** `https://github.com/iHumberto/infinity/releases/latest/download/manifest.json`
+4. Save.
 
-| Installation method | Web folder path |
-|---|---|
-| Docker (linuxserver/jellyfin) | `/usr/share/jellyfin/web/` inside the container |
-| Docker (jellyfin/jellyfin) | `/jellyfin/jellyfin-web/` inside the container |
-| Linux native | `/usr/share/jellyfin/web/` |
-| Windows | `C:\Program Files\Jellyfin\Server\jellyfin-web\` |
+### Step 2: Install the plugin
 
-### Step 2: Edit index.html
+1. Go back to **Plugins** and select the **Available** filter.
+2. Click **Infinity** and then **Install**.
+3. When Jellyfin says the plugin will be installed after a restart, **restart Jellyfin** (Dashboard > Restart, or restart the container/service).
 
-Open the `index.html` file inside the web folder. Find the line `</head>` near the top of the file.
+### Step 3: Verify
 
-Add this code **just before** `</head>`:
-
-```html
-<!-- Dashboard styles (admin/config pages) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/css/dashboard.css">
-
-<!-- Slideshow dependencies + scripts -->
-<script src="https://cdn.jsdelivr.net/npm/marked@15.0.11/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.5/dist/purify.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/css/slideshowpure.css">
-<script defer src="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/js/slideshowpure.js"></script>
-<script async src="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/js/clickableTitles.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/js/clickableSlideshow.js"></script>
-```
-
-Save the file.
-
-### Step 3: Add the main theme CSS
-
-1. Open the Jellyfin dashboard in your browser.
-2. Go to **Dashboard** > **General**.
-3. Scroll down to the **Branding** section.
-4. Find the **Custom CSS** field.
-5. Paste this line:
-
-```css
-@import url('https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/css/finity-complete.css');
-```
-
-6. Click **Save** at the bottom of the page.
-
-### Step 4 (optional): Set up the slideshow list
-
-If you want to control exactly which media appears in the home page slideshow:
-
-1. In the same folder as `index.html`, create a file called `list.txt`.
-2. Add the IDs of the media you want to show — one ID per line. Example:
-
-```
-a1b2c3d4e5f6
-b2c3d4e5f6a1
-c3d4e5f6a1b2
-```
-
-> 💡 **How to find a media ID?** Open the movie or series detail page in Jellyfin. Look at the URL in your browser's address bar. The ID is the last part, after `?id=`. Example: `.../details?id=a1b2c3d4e5f6` — the ID is `a1b2c3d4e5f6`.
-
-- Maximum 16 items.
-- If you don't create this file, the slideshow picks random media from your library.
-
-### Step 5: Verify
-
-1. Open your Jellyfin in a new browser tab.
-2. You should see the new dark purple theme on the home page.
-3. Go to the Dashboard — the admin panel should also have the new style.
-4. On the home page, you should see the slideshow with images.
+1. Reload Jellyfin in your browser (Ctrl+F5 once, to skip the old cache).
+2. You should see the dark purple theme and the slideshow on the home page.
+3. Open the Dashboard: the admin panel also has the new style.
+4. **Dashboard > Plugins** lists **Infinity** as *Active*.
 
 ## What to expect
 
-- After installation, your Jellyfin will have a dark purple theme everywhere — home page, movie details, series pages, and the admin panel.
-- The home page will show an animated slideshow with images from your library.
-- You can click on slideshow items and episode titles to navigate.
-- The theme works alongside Jellyfin's built-in features — nothing is removed.
+- The theme applies everywhere: home page, movie and series pages, the player and the admin panel.
+- The home page shows an animated slideshow with images from your library.
+- You can click slideshow items and episode titles to navigate.
+- Nothing is removed from Jellyfin. To go back to the default look, turn off **Enable the Infinity theme** in the plugin settings, or uninstall the plugin.
 
-## Switching between branches
+## Updating
 
-The URLs above use `@main` which points to the stable, production-ready version. If you want to test new features (unstable), you can change `@main` to `@dev` in all URLs. **Not recommended for daily use.**
+When a new version is released, Jellyfin shows the update in **Dashboard > Plugins**. Install it and restart Jellyfin. If automatic plugin updates are enabled, Jellyfin does it on its own.
+
+## Uninstalling
+
+1. **Dashboard > Plugins > Infinity > Uninstall**.
+2. Restart Jellyfin.
+
+The `<script>` tag the plugin added to `index.html` stays until Jellyfin's web files are replaced (for example, on the next Jellyfin update or container recreation). It does nothing without the plugin: the browser gets a 404 and loads the default interface.
 
 ## Need help?
 
-See the [FAQ](FAQ.md) for answers to common questions, or the [Customization Guide](CUSTOMIZATION.md) to learn how to personalize the theme.
+See the [FAQ](FAQ.md) for common questions, or the [Customization Guide](CUSTOMIZATION.md) to personalize the theme.

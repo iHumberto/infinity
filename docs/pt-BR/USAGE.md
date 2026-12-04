@@ -1,101 +1,59 @@
-# 🚀 Como Instalar e Usar o Infinity
+# 🚀 Como instalar e usar o Infinity
 
-> Um guia passo a passo para instalar o tema Infinity no seu servidor Jellyfin.
+> Passo a passo para instalar o plugin Infinity no seu servidor Jellyfin.
 
 ## O que é o Infinity
 
-O Infinity é um tema customizado que muda a aparência do seu Jellyfin. Ele aplica um design dark roxo, um slideshow animado na página inicial e um estilo combinando para o painel de administração. Tudo é carregado pela internet — você não precisa baixar nem instalar nada no servidor.
+O Infinity é um plugin do Jellyfin que muda o visual da interface: tema escuro roxo, slideshow animado na página inicial e o mesmo estilo no painel de administração. Tudo é configurado pelo painel, e a configuração vale para todos os usuários e aparelhos.
 
 ## Antes de começar
 
-- Você precisa ter acesso aos arquivos do servidor Jellyfin. Isso geralmente significa acesso à máquina onde o Jellyfin está instalado.
-- Você precisa poder editar o arquivo `index.html` dentro da pasta web do Jellyfin.
-- Você precisa ter acesso de administrador ao painel do Jellyfin.
+- **Jellyfin 12.4** ou mais novo.
+- Uma conta de **administrador**.
+- O Jellyfin precisa poder gravar na própria pasta web. É o padrão na imagem Docker oficial e nos pacotes Debian/Ubuntu (veja o [FAQ](FAQ.md#o-tema-não-carrega-e-o-log-diz-sem-permissão-para-gravar)).
 
 ## Instalação
 
-### Passo 1: Encontre a pasta web
+### Passo 1: Adicione o repositório do Infinity
 
-A localização da pasta web do Jellyfin depende de como você instalou:
+1. Abra o **Painel** do Jellyfin.
+2. Vá em **Plugins** e clique em **Gerenciar Repositórios**.
+3. Clique em **+** (adicionar) e preencha:
+   - **Nome:** `Infinity`
+   - **URL:** `https://github.com/iHumberto/infinity/releases/latest/download/manifest.json`
+4. Salve.
 
-| Método de instalação | Caminho da pasta web |
-|---|---|
-| Docker (linuxserver/jellyfin) | `/usr/share/jellyfin/web/` dentro do container |
-| Docker (jellyfin/jellyfin) | `/jellyfin/jellyfin-web/` dentro do container |
-| Linux nativo | `/usr/share/jellyfin/web/` |
-| Windows | `C:\Program Files\Jellyfin\Server\jellyfin-web\` |
+### Passo 2: Instale o plugin
 
-### Passo 2: Edite o index.html
+1. Volte em **Plugins** e selecione o filtro **Disponível**.
+2. Clique em **Infinity** e depois em **Instalar**.
+3. Quando o Jellyfin avisar que o plugin será instalado depois de reiniciar, **reinicie o Jellyfin** (Painel > Reiniciar, ou reinicie o container/serviço).
 
-Abra o arquivo `index.html` dentro da pasta web. Encontre a linha `</head>` perto do topo do arquivo.
+### Passo 3: Confira
 
-Adicione este código **logo antes** de `</head>`:
-
-```html
-<!-- Dashboard styles (admin/config pages) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/css/dashboard.css">
-
-<!-- Slideshow dependencies + scripts -->
-<script src="https://cdn.jsdelivr.net/npm/marked@15.0.11/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.5/dist/purify.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/css/slideshowpure.css">
-<script defer src="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/js/slideshowpure.js"></script>
-<script async src="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/js/clickableTitles.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/js/clickableSlideshow.js"></script>
-```
-
-Salve o arquivo.
-
-### Passo 3: Adicione o CSS principal do tema
-
-1. Abra o painel do Jellyfin no navegador.
-2. Vá em **Painel de Controle** > **Geral**.
-3. Role até a seção **Branding**.
-4. Encontre o campo **CSS Customizado**.
-5. Cole esta linha:
-
-```css
-@import url('https://cdn.jsdelivr.net/gh/iHumberto/infinity@main/css/finity-complete.css');
-```
-
-6. Clique em **Salvar** no final da página.
-
-### Passo 4 (opcional): Configure a lista do slideshow
-
-Se quiser controlar exatamente quais mídias aparecem no slideshow da página inicial:
-
-1. Na mesma pasta do `index.html`, crie um arquivo chamado `list.txt`.
-2. Adicione os IDs das mídias que você quer mostrar — um ID por linha. Exemplo:
-
-```
-a1b2c3d4e5f6
-b2c3d4e5f6a1
-c3d4e5f6a1b2
-```
-
-> 💡 **Como encontrar o ID de uma mídia?** Acesse a página de detalhes do filme ou série. O ID aparece no final da URL: `.../details?id=a1b2c3d4e5f6` — o ID é `a1b2c3d4e5f6`.
-
-- Máximo de 16 itens.
-- Se você não criar este arquivo, o slideshow escolhe mídias aleatórias da sua biblioteca.
-
-### Passo 5: Verifique
-
-1. Abra seu Jellyfin em uma nova aba do navegador.
-2. Você deve ver o novo tema dark roxo na página inicial.
-3. Vá para o Painel de Controle — o painel admin também deve estar com o novo estilo.
-4. Na página inicial, você deve ver o slideshow com imagens.
+1. Recarregue o Jellyfin no navegador (Ctrl+F5 uma vez, para ignorar o cache antigo).
+2. O tema escuro roxo e o slideshow aparecem na página inicial.
+3. Abra o Painel: a administração também está com o visual novo.
+4. Em **Painel > Plugins**, o **Infinity** aparece como *Ativo*.
 
 ## O que esperar
 
-- Após a instalação, seu Jellyfin terá o tema dark roxo em todos os lugares — página inicial, detalhes de filmes, páginas de séries e painel admin.
-- A página inicial mostrará um slideshow animado com imagens da sua biblioteca.
-- Você pode clicar nos itens do slideshow e nos títulos dos episódios para navegar.
-- O tema funciona junto com as funções nativas do Jellyfin — nada é removido.
+- O tema vale em tudo: página inicial, páginas de filmes e séries, player e painel de administração.
+- A página inicial mostra um slideshow animado com imagens da sua biblioteca.
+- Itens do slideshow e títulos de episódios são clicáveis.
+- Nada do Jellyfin é removido. Para voltar ao visual padrão, desligue **Ativar o tema Infinity** na configuração do plugin, ou desinstale o plugin.
 
-## Trocando entre branches
+## Atualizando
 
-As URLs acima usam `@main`, que aponta para a versão estável pronta para produção. Se quiser testar novas funcionalidades (instáveis), troque `@main` por `@dev` em todas as URLs. **Não recomendado para uso diário.**
+Quando sai uma versão nova, o Jellyfin mostra a atualização em **Painel > Plugins**. Instale e reinicie o Jellyfin. Com a atualização automática de plugins ligada, o Jellyfin faz isso sozinho.
+
+## Desinstalando
+
+1. **Painel > Plugins > Infinity > Desinstalar**.
+2. Reinicie o Jellyfin.
+
+A tag `<script>` que o plugin colocou no `index.html` fica lá até os arquivos web do Jellyfin serem substituídos (por exemplo, na próxima atualização do Jellyfin ou ao recriar o container). Sem o plugin ela não faz nada: o navegador recebe um 404 e carrega a interface padrão.
 
 ## Precisa de ajuda?
 
-Veja o [FAQ](FAQ.md) para respostas a perguntas comuns, ou o [Guia de Customização](CUSTOMIZATION.md) para aprender a personalizar o tema.
+Veja o [FAQ](FAQ.md) para dúvidas comuns, ou o [Guia de personalização](CUSTOMIZATION.md) para ajustar o tema.
