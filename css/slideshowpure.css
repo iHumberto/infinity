@@ -533,7 +533,7 @@ pointer-events: none;
 
 #slideshow-pause-button {
   position: absolute;
-  top: calc(50% + 15vh);
+  top: calc(50% + 15vh + 20px); /* abaixo da fileira de dots (com 14+ itens ela alcança o botão) */
   right: calc(3% + 70px);
   z-index: 6;
   background-color: rgba(255,255,255,0.1);
@@ -675,7 +675,7 @@ pointer-events: none;
   .homeSectionsContainer { top: 57vh; }
   .button-container { left: 3vw; transform: scale(0.85); top: calc(50% + 4vh); }
   .dots-container { scale: 0.6; top: calc(50% + 18vh); }
-  #slideshow-pause-button { right: calc(3% + 70px * 0.85); top: calc(50% + 18vh); transform: scale(0.85); left: auto; }
+  #slideshow-pause-button { right: calc(3% + 70px * 0.85); top: calc(50% + 18vh + 16px); transform: scale(0.85); left: auto; }
   .info-container { top: calc(50% + 0vh); left: 5vw; }
   .plot-container { top: calc(50% + 12vh); left: 5vw; max-width: 45vw; -webkit-line-clamp: 2; line-clamp: 2;} /* Adjust plot width/clamp */
   .genre { top: calc(50% + 10.5vh); left: 5vw; }
