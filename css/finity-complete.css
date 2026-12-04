@@ -22,6 +22,9 @@ body {
   --theme-accent-color-alpha-med: #AD33E0; /* Accent color mid-lighter (list hover) */
   --theme-accent-color-alpha-high: #C266EB; /* Accent color light (progress bar) */
   --theme-accent-color-alpha-hover: rgba(148, 0, 211, 0.35); /* Semi-transparent purple (FAB hover fade) */
+  --theme-accent-color-alpha-25: rgba(148, 0, 211, 0.25); /* Selected list item bg (dashboard) */
+  --theme-accent-color-alpha-30: rgba(148, 0, 211, 0.3); /* Toggle track (dashboard) */
+  --theme-accent-color-alpha-50: rgba(148, 0, 211, 0.5); /* Checked toggle track (dashboard) */
   --theme-warning-color: #bb4a4a; /* Color for warning/destructive actions (e.g., shutdown) */
 
   /* --- Alpha Colors (White & Black) --- */

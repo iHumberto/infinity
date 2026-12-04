@@ -154,6 +154,19 @@ public class InfinityController : ControllerBase
             }
         }
 
+        // Variantes do destaque (hover, fundos translúcidos, tons mais claros), calculadas aqui
+        // para funcionar em qualquer navegador/TV, sem depender de color-mix().
+        if (TryParseRgb(c.AccentColor, out var r, out var g, out var b))
+        {
+            foreach (var (suffix, alpha) in new[] { ("low", "0.18"), ("hover", "0.35"), ("25", "0.25"), ("30", "0.3"), ("50", "0.5") })
+            {
+                sb.Append(CultureInfo.InvariantCulture, $"  --theme-accent-color-alpha-{suffix}: rgba({r}, {g}, {b}, {alpha});\n");
+            }
+
+            sb.Append("  --theme-accent-color-alpha-med: ").Append(MixWithWhite(r, g, b, 0.2)).Append(";\n");
+            sb.Append("  --theme-accent-color-alpha-high: ").Append(MixWithWhite(r, g, b, 0.4)).Append(";\n");
+        }
+
         var family = SafeFontFamily(c.FontFamily);
         sb.Append("  --infinity-font-family: '").Append(family).Append("';\n");
         sb.Append(CultureInfo.InvariantCulture, $"  --infinity-slideshow-items: {Math.Clamp(c.SlideshowItems, 1, 100)};\n");
@@ -176,6 +189,43 @@ public class InfinityController : ControllerBase
         }
 
         return map;
+    }
+
+    /// <summary>Extrai R, G e B de #RGB, #RRGGBB, #RRGGBBAA, rgb() ou rgba().</summary>
+    internal static bool TryParseRgb(string? color, out int r, out int g, out int b)
+    {
+        r = g = b = 0;
+        var v = (color ?? string.Empty).Trim();
+        if (!ColorRegex.IsMatch(v))
+        {
+            return false;
+        }
+
+        if (v.StartsWith('#'))
+        {
+            var hex = v.Substring(1);
+            if (hex.Length == 3)
+            {
+                hex = string.Concat(hex[0], hex[0], hex[1], hex[1], hex[2], hex[2]);
+            }
+
+            r = Convert.ToInt32(hex.Substring(0, 2), 16);
+            g = Convert.ToInt32(hex.Substring(2, 2), 16);
+            b = Convert.ToInt32(hex.Substring(4, 2), 16);
+            return true;
+        }
+
+        var m = Regex.Matches(v, @"\d{1,3}");
+        r = Math.Min(255, int.Parse(m[0].Value, CultureInfo.InvariantCulture));
+        g = Math.Min(255, int.Parse(m[1].Value, CultureInfo.InvariantCulture));
+        b = Math.Min(255, int.Parse(m[2].Value, CultureInfo.InvariantCulture));
+        return true;
+    }
+
+    private static string MixWithWhite(int r, int g, int b, double amount)
+    {
+        static int Mix(int c, double a) => (int)Math.Round(c + ((255 - c) * a));
+        return string.Create(CultureInfo.InvariantCulture, $"#{Mix(r, amount):X2}{Mix(g, amount):X2}{Mix(b, amount):X2}");
     }
 
     private static string SafeFontUrl(string? url)

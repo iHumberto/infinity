@@ -37,6 +37,9 @@
   --button-bg: #27242E;
   --selection-border-color: #9400D3;
   --display-header-warning: none;
+  --theme-accent-color-alpha-25: rgba(148, 0, 211, 0.25);
+  --theme-accent-color-alpha-30: rgba(148, 0, 211, 0.3);
+  --theme-accent-color-alpha-50: rgba(148, 0, 211, 0.5);
 }
 
 /* ============================================ */
@@ -107,7 +110,7 @@ body.dashboardDocument h3 {
 
 /* Links inside dashboard content — purple accent */
 body.dashboardDocument a {
-  color: #9400D3 !important;
+  color: var(--theme-accent-color) !important;
 }
 
 body.dashboardDocument a:hover {
@@ -146,7 +149,7 @@ body.dashboardDocument .MuiAppBar-root {
 
 body.dashboardDocument .skinHeader .paper-icon-button-light:hover:not(:disabled),
 body.dashboardDocument .MuiAppBar-root .MuiIconButton-root:hover {
-  background-color: rgba(148, 0, 211, 0.18) !important;
+  background-color: var(--theme-accent-color-alpha-low) !important;
 }
 
 body.dashboardDocument .headerTabs,
@@ -164,7 +167,7 @@ body.dashboardDocument .MuiTab-root {
 body.dashboardDocument .headerTabs .emby-tab-button[aria-selected="true"],
 body.dashboardDocument .sectionTabs .emby-tab-button[aria-selected="true"],
 body.dashboardDocument .MuiTab-root.Mui-selected {
-  color: #9400D3 !important;
+  color: var(--theme-accent-color) !important;
 }
 
 body.dashboardDocument .skinHeader::before {
@@ -215,6 +218,13 @@ body.dashboardDocument .MuiListItemButton-root {
   margin: 2px 8px !important;
 }
 
+/* Botão dentro de <li>: o recuo já vem do <li>. Sem isso o recuo dobra, e itens sem <li>
+   (ex.: "Marca" no Jellyfin 12.4) ficam 8px fora do alinhamento. */
+body.dashboardDocument .MuiListItem-root > .MuiListItemButton-root {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
 body.dashboardDocument .navMenuOption a,
 body.dashboardDocument .navMenuOption .material-icons,
 body.dashboardDocument .navMenuOption span,
@@ -247,7 +257,7 @@ body.dashboardDocument .navMenuOption-selected,
 body.dashboardDocument .MuiListItem-root.Mui-selected,
 body.dashboardDocument .MuiListItemButton-root.Mui-selected {
   color: #eee !important;
-  background-color: rgba(148, 0, 211, 0.25) !important;
+  background-color: var(--theme-accent-color-alpha-25) !important;
 }
 
 /* Sidebar section headers */
@@ -318,9 +328,9 @@ body.dashboardDocument .dashboardSection .listItem.selected,
 body.dashboardDocument .adminSection .listItem.selected,
 body.dashboardDocument .MuiListItem-root.Mui-selected,
 body.dashboardDocument .MuiListItemButton-root.Mui-selected {
-  outline: 2px solid #9400D3 !important;
+  outline: 2px solid var(--selection-border-color) !important;
   outline-offset: -2px;
-  box-shadow: 0 0 0 2px #9400D3 !important;
+  box-shadow: 0 0 0 2px var(--selection-border-color) !important;
 }
 
 /* ============================================ */
@@ -357,9 +367,9 @@ body.dashboardDocument .emby-textarea:focus,
 body.dashboardDocument .MuiInputBase-root.Mui-focused,
 body.dashboardDocument .MuiOutlinedInput-root.Mui-focused,
 body.dashboardDocument .MuiFilledInput-root.Mui-focused {
-  border-color: #9400D3 !important;
+  border-color: var(--theme-accent-color) !important;
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(148, 0, 211, 0.25) !important;
+  box-shadow: 0 0 0 2px var(--theme-accent-color-alpha-25) !important;
 }
 
 /* MUI OutlinedInput fieldset border override */
@@ -368,7 +378,7 @@ body.dashboardDocument .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
 }
 
 body.dashboardDocument .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: #9400D3 !important;
+  border-color: var(--theme-accent-color) !important;
 }
 
 /* Select Dropdowns */
@@ -383,7 +393,7 @@ body.dashboardDocument .MuiSelect-select {
 }
 
 body.dashboardDocument select:focus {
-  border-color: #9400D3 !important;
+  border-color: var(--theme-accent-color) !important;
   outline: none !important;
 }
 
@@ -397,34 +407,34 @@ body.dashboardDocument .checkboxOutline,
 body.dashboardDocument .multiSelectCheckboxOutline,
 body.dashboardDocument [class*="checkboxOutline"],
 body.dashboardDocument .MuiCheckbox-root {
-  color: #9400D3 !important;
+  color: var(--theme-accent-color) !important;
 }
 
 body.dashboardDocument .checkboxIcon-checked,
 body.dashboardDocument [class*="checkboxIcon-checked"],
 body.dashboardDocument .MuiCheckbox-root.Mui-checked {
-  color: #9400D3 !important;
+  color: var(--theme-accent-color) !important;
 }
 
 /* Toggle switches */
 body.dashboardDocument .mdl-switch__track,
 body.dashboardDocument .emby-toggle-track,
 body.dashboardDocument .MuiSwitch-track {
-  background-color: rgba(148, 0, 211, 0.3) !important;
+  background-color: var(--theme-accent-color-alpha-30) !important;
 }
 
 body.dashboardDocument .mdl-switch__thumb,
 body.dashboardDocument .emby-toggle-thumb,
 body.dashboardDocument .MuiSwitch-thumb {
-  background-color: #9400D3 !important;
+  background-color: var(--theme-accent-color) !important;
 }
 
 body.dashboardDocument .MuiSwitch-root.Mui-checked .MuiSwitch-track {
-  background-color: rgba(148, 0, 211, 0.5) !important;
+  background-color: var(--theme-accent-color-alpha-50) !important;
 }
 
 body.dashboardDocument .MuiSwitch-root.Mui-checked .MuiSwitch-thumb {
-  background-color: #9400D3 !important;
+  background-color: var(--theme-accent-color) !important;
 }
 
 /* Labels */
@@ -476,7 +486,7 @@ body.dashboardDocument .MuiButton-outlined {
 @media (hover: hover) and (pointer: fine) {
   body.dashboardDocument .paper-icon-button-light:hover:not(:disabled),
   body.dashboardDocument .MuiIconButton-root:hover {
-    background-color: rgba(148, 0, 211, 0.18) !important;
+    background-color: var(--theme-accent-color-alpha-low) !important;
   }
 }
 
@@ -485,7 +495,7 @@ body.dashboardDocument .button-flat.emby-button,
 body.dashboardDocument .emby-button.submit,
 body.dashboardDocument .emby-button[type="submit"],
 body.dashboardDocument .MuiButton-containedPrimary {
-  background-color: #9400D3 !important;
+  background-color: var(--theme-accent-color) !important;
   color: #fff !important;
 }
 
@@ -579,7 +589,7 @@ body.dashboardDocument ::-webkit-scrollbar-track {
 }
 
 body.dashboardDocument ::-webkit-scrollbar-thumb {
-  background: #9400D3 !important;
+  background: var(--theme-accent-color) !important;
   border-radius: 10px;
 }
 
@@ -589,7 +599,7 @@ body.dashboardDocument ::-webkit-scrollbar-thumb:hover {
 
 body.dashboardDocument * {
   scrollbar-width: thin;
-  scrollbar-color: #9400D3 transparent;
+  scrollbar-color: var(--theme-accent-color) transparent;
 }
 
 /* ============================================ */
@@ -630,7 +640,7 @@ body.dashboardDocument .progressBar,
 body.dashboardDocument .emby-progressbar,
 body.dashboardDocument [class*="progress"],
 body.dashboardDocument .MuiLinearProgress-root {
-  accent-color: #9400D3 !important;
+  accent-color: var(--theme-accent-color) !important;
 }
 
 body.dashboardDocument .itemProgressBar,
@@ -651,13 +661,13 @@ body.dashboardDocument .MuiLinearProgress-bar {
 /* ============================================ */
 
 body.dashboardDocument input[type="range"] {
-  accent-color: #9400D3 !important;
+  accent-color: var(--theme-accent-color) !important;
 }
 
 body.dashboardDocument .sliderContainer,
 body.dashboardDocument .MuiSlider-root {
   height: 1em;
-  color: #9400D3 !important;
+  color: var(--theme-accent-color) !important;
 }
 
 /* ============================================ */
@@ -688,9 +698,9 @@ body.dashboardDocument .MuiAccordionSummary-root {
 /* ============================================ */
 
 body.dashboardDocument .itemSelectionPanel {
-  border-color: #9400D3 !important;
-  outline-color: #9400D3 !important;
-  box-shadow: 0 0 0 2px #9400D3 !important;
+  border-color: var(--selection-border-color) !important;
+  outline-color: var(--selection-border-color) !important;
+  box-shadow: 0 0 0 2px var(--selection-border-color) !important;
   background-color: transparent !important;
   border-radius: 15px !important;
 }
@@ -698,7 +708,7 @@ body.dashboardDocument .itemSelectionPanel {
 body.dashboardDocument .selectionCommandsPanel,
 body.dashboardDocument .selectionCommandsPanel *,
 body.dashboardDocument [class*="selectionCommands"] {
-  border-color: #9400D3 !important;
+  border-color: var(--selection-border-color) !important;
   background-color: #15121A !important;
   color: #eee !important;
 }

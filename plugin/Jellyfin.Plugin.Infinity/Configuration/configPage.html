@@ -10,8 +10,10 @@
     <style>
         .infinityConfigPage .inf-wrap { display: flex; gap: 2em; align-items: flex-start; }
         .infinityConfigPage .inf-nav { display: flex; flex-direction: column; min-width: 10em; position: sticky; top: 1em; }
-        .infinityConfigPage .inf-nav a { padding: .55em 1em; border-left: 2px solid transparent; color: inherit; opacity: .75; cursor: pointer; text-decoration: none; }
-        .infinityConfigPage .inf-nav a.active { border-left-color: var(--theme-accent-color, #00a4dc); opacity: 1; font-weight: 600; }
+        /* !important: o dashboard.css do tema pinta todo link do painel com a cor de destaque */
+        .infinityConfigPage .inf-nav a { padding: .55em 1em; border-left: 2px solid transparent; color: var(--theme-text-color, #eee) !important; opacity: .6; cursor: pointer; text-decoration: none; }
+        .infinityConfigPage .inf-nav a:hover { opacity: .9; }
+        .infinityConfigPage .inf-nav a.active { border-left-color: var(--theme-accent-color, #00a4dc); color: var(--theme-accent-color, #00a4dc) !important; opacity: 1; font-weight: 600; }
         .infinityConfigPage .inf-body { flex: 1; max-width: 52em; }
         .infinityConfigPage .inf-section { display: none; }
         .infinityConfigPage .inf-section.active { display: block; }
@@ -167,8 +169,20 @@
                 return '#000000';
             }
 
+            // Mesmas variantes que o servidor gera em /Infinity/Theme.css
+            var ACCENT_VARIANTS = [['low', 0.18], ['hover', 0.35], ['25', 0.25], ['30', 0.3], ['50', 0.5]];
+
             function preview(cssVar, value) {
-                if (COLOR_RE.test((value || '').trim())) document.documentElement.style.setProperty(cssVar, value.trim());
+                value = (value || '').trim();
+                if (!COLOR_RE.test(value)) return;
+                var root = document.documentElement.style;
+                root.setProperty(cssVar, value);
+                if (cssVar !== '--theme-accent-color') return;
+                var h = toHex(value), r = parseInt(h.substr(1, 2), 16), g = parseInt(h.substr(3, 2), 16), b = parseInt(h.substr(5, 2), 16);
+                ACCENT_VARIANTS.forEach(function (v) { root.setProperty('--theme-accent-color-alpha-' + v[0], 'rgba(' + r + ', ' + g + ', ' + b + ', ' + v[1] + ')'); });
+                function mix(a) { return '#' + [r, g, b].map(function (c) { return ('0' + Math.round(c + (255 - c) * a).toString(16)).slice(-2); }).join(''); }
+                root.setProperty('--theme-accent-color-alpha-med', mix(0.2));
+                root.setProperty('--theme-accent-color-alpha-high', mix(0.4));
             }
 
             function buildColors(view) {
@@ -238,6 +252,9 @@
                 var link = document.getElementById('infinity-css-vars');
                 if (link) link.href = link.href.replace(/([?&]t=)\d+/, '$1' + Date.now());
                 COLORS.forEach(function (c) { document.documentElement.style.removeProperty(c[2]); });
+                ['med', 'high'].concat(ACCENT_VARIANTS.map(function (v) { return v[0]; })).forEach(function (k) {
+                    document.documentElement.style.removeProperty('--theme-accent-color-alpha-' + k);
+                });
             }
 
             function init(view) {
