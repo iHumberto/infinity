@@ -158,7 +158,9 @@ body,
 
 /* --- Tabs slider (library views) — prevent overlapping content below --- */
 /* Pages with absolute tabs need top margin so content starts below the tab bar */
-.pageWithAbsoluteTabs {
+/* A home (12.4+) também recebe .pageWithAbsoluteTabs, mas não tem barra de abas: sem o
+   :not(.homePage), o slideshow descia 5.5em e sobrava uma faixa preta acima dele. */
+.pageWithAbsoluteTabs:not(.homePage) {
   margin-top: 5.5em !important;
 }
 
