@@ -38,7 +38,7 @@ const CONFIG = {
  * If localStorage has saved data → apply it (takes priority).
  * If localStorage is empty → do nothing, let Branding CSS handle it.
  *
- * Chain: localStorage (admin browser override) > Branding CSS (server-side) > defaults.
+ * Chain: Infinity plugin (server-side) > localStorage (admin browser override) > Branding CSS > defaults.
  */
 const loadStoredConfig = () => {
     if (typeof ConfigPersistence === 'undefined') {
@@ -46,6 +46,12 @@ const loadStoredConfig = () => {
         return;
     }
     try {
+        // Infinity plugin present: server-side config wins (same for every user and device).
+        const plugin = window.__INFINITY_PLUGIN__;
+        if (plugin && plugin.config) {
+            ConfigPersistence.apply(ConfigPersistence.fromPlugin(plugin.config));
+            return;
+        }
         const hasLocalStorage = localStorage.getItem('infinity-config');
         if (hasLocalStorage) {
             const config = ConfigPersistence.load();
@@ -1580,8 +1586,36 @@ const ConfigPersistence = {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return this.getDefaults();
+            return this.fromObject(JSON.parse(raw));
+        } catch (e) {
+            console.warn('[Infinity] ConfigPersistence.load() failed:', e.message, '— using defaults');
+            return this.getDefaults();
+        }
+    },
 
-            const stored = JSON.parse(raw);
+    /**
+     * Builds a validated config from the JSON served by the Infinity plugin (/Infinity/Config).
+     * The plugin stores settings server-side, so they apply to every user and device.
+     * @param {object} pluginConfig
+     * @returns {object} valid config object
+     */
+    fromPlugin(pluginConfig) {
+        if (!pluginConfig || typeof pluginConfig !== 'object') return this.getDefaults();
+        return this.fromObject({
+            version: CONFIG_VERSION,
+            theme: pluginConfig.theme,
+            font: pluginConfig.font,
+            slideshow: pluginConfig.slideshow
+        });
+    },
+
+    /**
+     * Merges a stored/received object over the defaults, validating every field.
+     * @param {object} stored
+     * @returns {object} valid config object
+     */
+    fromObject(stored) {
+        try {
             if (!stored || typeof stored !== 'object') return this.getDefaults();
 
             // Version mismatch → reset to defaults
@@ -1634,7 +1668,7 @@ const ConfigPersistence = {
 
             return config;
         } catch (e) {
-            console.warn('[Infinity] ConfigPersistence.load() failed:', e.message, '— using defaults');
+            console.warn('[Infinity] ConfigPersistence.fromObject() failed:', e.message, '— using defaults');
             return this.getDefaults();
         }
     },
@@ -2759,7 +2793,10 @@ const ConfigPage = {
 
 // Auto-initialize when this module loads in the dashboard context
 // Only if ConfigPersistence is available (module 08 loaded first)
-if (typeof ConfigPersistence !== 'undefined') {
+// With the Infinity plugin installed, its official dashboard page replaces this injected one.
+if (window.__INFINITY_PLUGIN__) {
+    console.log('[Infinity] Plugin detected — injected config page disabled (use Dashboard > Plugins > Infinity).');
+} else if (typeof ConfigPersistence !== 'undefined') {
     ConfigPage.init();
 } else {
     console.warn('[Infinity] ConfigPersistence not available — ConfigPage will init later.');

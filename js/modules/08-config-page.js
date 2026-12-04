@@ -835,7 +835,10 @@ const ConfigPage = {
 
 // Auto-initialize when this module loads in the dashboard context
 // Only if ConfigPersistence is available (module 08 loaded first)
-if (typeof ConfigPersistence !== 'undefined') {
+// With the Infinity plugin installed, its official dashboard page replaces this injected one.
+if (window.__INFINITY_PLUGIN__) {
+    console.log('[Infinity] Plugin detected — injected config page disabled (use Dashboard > Plugins > Infinity).');
+} else if (typeof ConfigPersistence !== 'undefined') {
     ConfigPage.init();
 } else {
     console.warn('[Infinity] ConfigPersistence not available — ConfigPage will init later.');

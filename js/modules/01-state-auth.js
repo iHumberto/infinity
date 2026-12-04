@@ -41,7 +41,7 @@ const CONFIG = {
  * If localStorage has saved data → apply it (takes priority).
  * If localStorage is empty → do nothing, let Branding CSS handle it.
  *
- * Chain: localStorage (admin browser override) > Branding CSS (server-side) > defaults.
+ * Chain: Infinity plugin (server-side) > localStorage (admin browser override) > Branding CSS > defaults.
  */
 const loadStoredConfig = () => {
     if (typeof ConfigPersistence === 'undefined') {
@@ -49,6 +49,12 @@ const loadStoredConfig = () => {
         return;
     }
     try {
+        // Infinity plugin present: server-side config wins (same for every user and device).
+        const plugin = window.__INFINITY_PLUGIN__;
+        if (plugin && plugin.config) {
+            ConfigPersistence.apply(ConfigPersistence.fromPlugin(plugin.config));
+            return;
+        }
         const hasLocalStorage = localStorage.getItem('infinity-config');
         if (hasLocalStorage) {
             const config = ConfigPersistence.load();

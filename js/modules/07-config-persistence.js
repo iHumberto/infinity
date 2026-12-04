@@ -170,8 +170,36 @@ const ConfigPersistence = {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return this.getDefaults();
+            return this.fromObject(JSON.parse(raw));
+        } catch (e) {
+            console.warn('[Infinity] ConfigPersistence.load() failed:', e.message, '— using defaults');
+            return this.getDefaults();
+        }
+    },
 
-            const stored = JSON.parse(raw);
+    /**
+     * Builds a validated config from the JSON served by the Infinity plugin (/Infinity/Config).
+     * The plugin stores settings server-side, so they apply to every user and device.
+     * @param {object} pluginConfig
+     * @returns {object} valid config object
+     */
+    fromPlugin(pluginConfig) {
+        if (!pluginConfig || typeof pluginConfig !== 'object') return this.getDefaults();
+        return this.fromObject({
+            version: CONFIG_VERSION,
+            theme: pluginConfig.theme,
+            font: pluginConfig.font,
+            slideshow: pluginConfig.slideshow
+        });
+    },
+
+    /**
+     * Merges a stored/received object over the defaults, validating every field.
+     * @param {object} stored
+     * @returns {object} valid config object
+     */
+    fromObject(stored) {
+        try {
             if (!stored || typeof stored !== 'object') return this.getDefaults();
 
             // Version mismatch → reset to defaults
@@ -224,7 +252,7 @@ const ConfigPersistence = {
 
             return config;
         } catch (e) {
-            console.warn('[Infinity] ConfigPersistence.load() failed:', e.message, '— using defaults');
+            console.warn('[Infinity] ConfigPersistence.fromObject() failed:', e.message, '— using defaults');
             return this.getDefaults();
         }
     },
