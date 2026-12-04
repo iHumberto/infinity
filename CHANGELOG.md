@@ -2,6 +2,11 @@
 
 All notable changes to Infinity. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.0.1] - 2026-12-04
+
+### Fixed
+- Slideshow pause button overlapping the position dots when there are many items (14+); it now sits just below the dots.
+
 ## [3.0.0] - 2026-12-04
 
 Infinity is now a **Jellyfin plugin**. Install it from the plugin catalog; no more `index.html` editing, Custom CSS or CDN.
