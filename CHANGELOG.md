@@ -2,6 +2,11 @@
 
 All notable changes to Infinity. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.0.2] - 2026-12-04
+
+### Fixed
+- "Server Logo" text on the slideshow loading screen: the banner path was hard-coded and no longer exists in Jellyfin 12.4 (the file name now carries a build hash). The banner URL is now read from Jellyfin's own splash screen style, and the image only shows if it loads.
+
 ## [3.0.1] - 2026-12-04
 
 ### Fixed
