@@ -1,0 +1,25 @@
+# Cópia de .github/workflows/test.yml para o runner do Forgejo (HomeProd).
+# Só testes: release continua exclusivo do GitHub Actions. Com esta pasta
+# presente, o Forgejo ignora .github/workflows/, e o GitHub ignora esta.
+name: Tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: homeprod
+
+    steps:
+      - uses: https://github.com/actions/checkout@v5
+
+      - uses: https://github.com/actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Run test suite
+        run: node test/run-tests.js
