@@ -136,9 +136,15 @@ const ApiUtils = {
         const sortField = sortModes[sortBy] || 'Random';
         const sortOrder = sortBy === 'recently_added' ? 'Descending' : '';
         const sortParam = sortOrder ? `sortBy=${sortField}&SortOrder=${sortOrder}` : `sortBy=${sortField}`;
+        // Same rule as Jellyfin's own "Recently Added" row: with the user setting
+        // "Hide played in latest" (on by default), watched items are left out.
+        // Without it, a movie whose file was replaced (re-download, upgrade) gets a
+        // new DateCreated and shows up as "new" even though it was already watched.
+        const playedParam = sortBy === 'recently_added' && await this.getHidePlayedInLatest()
+            ? '&IsPlayed=false' : '';
 
-        debugLog(`Fetching up to ${limit} item IDs (sort: ${sortBy})...`);
-        const url = `${STATE.jellyfinData.serverAddress}/Users/${STATE.jellyfinData.userId}/Items?IncludeItemTypes=Movie,Series&Recursive=true&HasLogo=true&HasBackdrop=true&${sortParam}&Limit=${limit}&Fields=Id`;
+        debugLog(`Fetching up to ${limit} item IDs (sort: ${sortBy}${playedParam ? ', unplayed only' : ''})...`);
+        const url = `${STATE.jellyfinData.serverAddress}/Users/${STATE.jellyfinData.userId}/Items?IncludeItemTypes=Movie,Series&Recursive=true&HasLogo=true&HasBackdrop=true&${sortParam}${playedParam}&Limit=${limit}&Fields=Id`;
         try {
             const response = await fetch(url, { headers: this.getAuthHeaders() });
             if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
@@ -150,6 +156,25 @@ const ApiUtils = {
             console.error(`Error fetching IDs (${sortBy}):`, error);
             return [];
         }
+    },
+    // User setting "Hide played in latest" (UserConfiguration.HidePlayedInLatest).
+    // Jellyfin's default is on, so any failure to read it falls back to true.
+    async getHidePlayedInLatest() {
+        if (typeof STATE.jellyfinData.hidePlayedInLatest === 'boolean') {
+            return STATE.jellyfinData.hidePlayedInLatest;
+        }
+        let hide = true;
+        try {
+            const url = `${STATE.jellyfinData.serverAddress}/Users/${STATE.jellyfinData.userId}`;
+            const response = await fetch(url, { headers: this.getAuthHeaders() });
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+            const user = await response.json();
+            hide = user?.Configuration?.HidePlayedInLatest !== false;
+        } catch (error) {
+            console.warn("Could not read HidePlayedInLatest, assuming true:", error);
+        }
+        STATE.jellyfinData.hidePlayedInLatest = hide;
+        return hide;
     },
     getAuthHeaders() {
         const { appName, deviceName, deviceId, appVersion, accessToken } = STATE.jellyfinData;
