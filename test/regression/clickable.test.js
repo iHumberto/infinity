@@ -217,6 +217,7 @@ function resetDom() {
     global.window.location.hash = '';
     global.window.ApiClient = null;
     delete global.window.__infinityClickableSlideshow;
+    delete global.window.__infinityClickableTitles;
 }
 
 // ── Load clickableSlideshow.js ────────────────────────────────────────
@@ -458,39 +459,39 @@ runTests('R2: clickableSlideshow navega no slide', [
     }]
 ]);
 
-// ── R3: clickableTitles finds container ──────────────────────────────
-runTests('R3: clickableTitles encontra container', [
-    ['MutationObserver detecta .itemsContainer', () => {
+function mkEpisodeGrid(id) {
+    const cc = new MockElement('div');
+    cc.id = 'childrenContent';
+    const container = new MockElement('div');
+    container.className = 'itemsContainer vertical-list';
+    cc.appendChild(container);
+    const listItem = new MockElement('div');
+    listItem.className = 'listItem listItem-largeImage';
+    listItem._dataset.id = id;
+    const lb = new MockElement('div');
+    lb.className = 'listItemBody';
+    const title = new MockElement('div');
+    title.className = 'listItemBodyText';
+    lb.appendChild(title);
+    listItem.appendChild(lb);
+    const imageLink = new MockElement('a');
+    imageLink.className = 'listItemImage';
+    imageLink.setAttribute('data-action', 'link');
+    imageLink.clicked = false;
+    imageLink.click = () => { imageLink.clicked = true; };
+    listItem.appendChild(imageLink);
+    container.appendChild(listItem);
+    return { cc, title, imageLink };
+}
+
+// ── R3: clickableTitles registra o listener ──────────────────────────
+runTests('R3: clickableTitles registra listener', [
+    ['um listener no document, mesmo antes do container existir', () => {
         resetDom();
         eval(titlesCode);
-
-        // The script looks for: #childrenContent .itemsContainer.vertical-list
-        // So .itemsContainer must be INSIDE #childrenContent
-        const childrenContent = new MockElement('div');
-        childrenContent.id = 'childrenContent';
-        const container = new MockElement('div');
-        container.className = 'itemsContainer vertical-list';
-        childrenContent.appendChild(container);
-        body.appendChild(childrenContent);
-
-        // Trigger the observer
-        observers.forEach(o => { if (o._target === body) o._trigger(); });
-
-        // After finding the container, the script adds a click listener
-        const clickListeners = container._listeners['click'] || [];
-        assert(clickListeners.length >= 1, `container deve ter click listener, tem ${clickListeners.length}`);
-    }],
-    ['NAO adiciona listener antes do container existir', () => {
-        resetDom();
-        eval(titlesCode);
-
-        // Trigger observer without container
-        observers.forEach(o => { if (o._target === body) o._trigger(); });
-
-        // No container should have listeners yet
-        let totalListeners = 0;
-        body._children.forEach(c => { totalListeners += (c._listeners['click'] || []).length; });
-        assert(totalListeners === 0, 'sem container → sem listeners');
+        eval(titlesCode); // carga dupla nao duplica
+        const listeners = body._listeners['click'] || [];
+        assert(listeners.length === 1, `listeners no document: ${listeners.length}`);
     }]
 ]);
 
@@ -542,13 +543,39 @@ runTests('R4: clickableTitles click em titulo', [
         };
 
         // Manually dispatch to the click listener on container
-        const listeners = container._listeners['click'] || [];
-        assert(listeners.length >= 1, 'container tem click listener');
+        const listeners = body._listeners['click'] || [];
+        assert(listeners.length === 1, `listeners no document: ${listeners.length}`);
         if (listeners.length > 0) {
-            listeners[0].call(container, clickEvent);
+            listeners[0].call(document, clickEvent);
         }
 
         assert(imageClicked, 'imagem deve ter sido clicada');
+    }],
+    ['outra serie (container NOVO) continua clicavel', () => {
+        resetDom();
+        eval(titlesCode);
+        const first = mkEpisodeGrid('ep-a');
+        body.appendChild(first.cc);
+        observers.forEach(o => { if (o._target === body) o._trigger(); });
+        // SPA: a pagina da serie sai e entra a de outra serie
+        first.cc.remove();
+        const second = mkEpisodeGrid('ep-b');
+        body.appendChild(second.cc);
+        observers.forEach(o => { if (o._target === body) o._trigger(); });
+        const listeners = body._listeners['click'] || [];
+        assert(listeners.length === 1, `listeners no document: ${listeners.length}`);
+        listeners[0].call(document, { type: 'click', target: second.title, preventDefault() {}, stopPropagation() {} });
+        assert(second.imageLink.clicked, 'titulo do container novo deve abrir o episodio');
+    }],
+    ['titulo fora da lista de episodios NAO navega', () => {
+        resetDom();
+        eval(titlesCode);
+        const grid = mkEpisodeGrid('ep-c');
+        // mesma estrutura, mas sem #childrenContent/.itemsContainer em volta
+        const loose = grid.cc._children[0]._children[0];
+        body.appendChild(loose);
+        (body._listeners['click'] || [])[0].call(document, { type: 'click', target: grid.title, preventDefault() {}, stopPropagation() {} });
+        assert(!grid.imageLink.clicked, 'fora da lista nao deve navegar');
     }],
     ['clique em elemento que nao e titulo NAO dispara navegacao', () => {
         resetDom();
@@ -582,8 +609,8 @@ runTests('R4: clickableTitles click em titulo', [
             type: 'click', target: otherElement,
             preventDefault() {}, stopPropagation() {},
         };
-        const listeners = container._listeners['click'] || [];
-        if (listeners.length > 0) listeners[0].call(container, clickEvent);
+        const listeners = body._listeners['click'] || [];
+        if (listeners.length > 0) listeners[0].call(document, clickEvent);
 
         assert(!imageClicked, 'clique fora do titulo nao deve navegar');
     }]

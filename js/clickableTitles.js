@@ -1,8 +1,14 @@
 /**
  * Jellyfin - Make episode titles in grid view clickable.
  *
- * Uses MutationObserver to wait for the episode container to appear,
- * then adds a click listener via event delegation.
+ * One click listener on the document (event delegation, capture phase),
+ * limited to the episode list containers.
+ *
+ * It used to attach the listener to the first container found and then
+ * disconnect its MutationObserver. Jellyfin is a single-page app: opening
+ * another series or season renders a new container, which never got the
+ * listener, so titles stopped being clickable until the page was reloaded.
+ * On the document, every container, present or future, is covered.
  */
 (function() {
     'use strict';
@@ -10,88 +16,40 @@
     const DEBUG = window.DEBUG_INFINITY === true;
     const debugLog = DEBUG ? console.log.bind(console) : () => {};
 
-    // Selector for the container we need to find
+    // Episode list containers where titles become clickable
     const containerSelector = '#childrenContent .itemsContainer.vertical-list, #content .itemsContainer.vertical-list';
-    let eventListenerAdded = false; // Flag to ensure we only add the listener once
-    let clickListenerFunction = null; // Store the listener function to potentially remove later if needed
+    const titleSelector = '.listItemBody > .listItemBodyText:first-child';
 
-    // Function to add the click listener
-    function setupClickListener(container) {
-        if (!container || eventListenerAdded) {
-            return; // Exit if no container or listener already added
-        }
+    function onClick(event) {
+        const target = event.target;
+        if (!target || typeof target.closest !== 'function') return;
+        if (!target.closest(containerSelector)) return;
 
-        debugLog('Jellyfin Custom Script: Found episode container, adding title click listener.');
+        const titleElement = target.closest(titleSelector);
+        if (!titleElement) return;
 
-        clickListenerFunction = function(event) {
-            const titleSelector = '.listItemBody > .listItemBodyText:first-child';
-            const titleElement = event.target.closest(titleSelector);
-
-            if (titleElement) {
-                const listItem = titleElement.closest('.listItem.listItem-largeImage');
-                if (listItem) {
-                    const imageLink = listItem.querySelector('.listItemImage[data-action="link"]');
-                    if (imageLink) {
-                        debugLog('Jellyfin Custom Script: Title clicked, triggering image link click for item ID:', listItem.dataset.id);
-                        event.preventDefault();
-                        event.stopPropagation();
-                        imageLink.click();
-                    } else {
-                        console.warn('Jellyfin Custom Script: Could not find clickable image link for title.');
-                    }
-                } else {
-                     console.warn('Jellyfin Custom Script: Could not find parent list item for title.');
-                }
-            }
-        };
-
-        // Add the listener using the stored function reference
-        container.addEventListener('click', clickListenerFunction, true); // Use capture phase
-
-        eventListenerAdded = true; // Set flag
-        debugLog('Jellyfin Custom Script: Click listener added successfully.');
-    }
-
-    // --- MutationObserver Setup ---
-
-    // Function to check if the container exists and set up listener
-    function findAndSetupContainer() {
-        if (eventListenerAdded) {
-            if (observer) observer.disconnect(); // Stop observing if already set up
+        const listItem = titleElement.closest('.listItem.listItem-largeImage');
+        if (!listItem) {
+            console.warn('Jellyfin Custom Script: Could not find parent list item for title.');
             return;
         }
-
-        const container = document.querySelector(containerSelector);
-        if (container) {
-            // Container found, set up the listener
-            setupClickListener(container);
-            // Once found and set up, we can stop observing
-            if (observer) {
-                observer.disconnect();
-                debugLog('Jellyfin Custom Script: Container found, observer disconnected.');
-            }
+        const imageLink = listItem.querySelector('.listItemImage[data-action="link"]');
+        if (!imageLink) {
+            console.warn('Jellyfin Custom Script: Could not find clickable image link for title.');
+            return;
         }
-        // If not found, the observer keeps running
+        debugLog('Jellyfin Custom Script: Title clicked, triggering image link click for item ID:', listItem.dataset.id);
+        event.preventDefault();
+        event.stopPropagation();
+        // The synthetic click targets the image, not a title, so it is not caught again.
+        imageLink.click();
     }
 
-    // Define the observer instance
-    const observer = new MutationObserver(function(mutationsList, observer) {
-        // We could check mutationsList more specifically, but simply
-        // trying to find the container on any change is often robust enough for this.
-        // We only need to find it once.
-        findAndSetupContainer();
-    });
-
-    // Start observing the body for changes in the DOM structure
-    // Observing 'body' is broad but necessary if we don't know where content is injected.
-    debugLog('Jellyfin Custom Script: Starting MutationObserver to find episode container.');
-    observer.observe(document.body, {
-        childList: true, // Watch for addition/removal of children
-        subtree: true    // Watch descendants as well
-    });
-
-    // Also run an initial check slightly after script load, just in case
-    // the container is ready very quickly.
-    setTimeout(findAndSetupContainer, 300); // Check after 300ms
+    // Guard against the script being loaded twice (plugin loader and old index.html)
+    if (!window.__infinityClickableTitles) {
+        window.__infinityClickableTitles = true;
+        document.addEventListener('click', onClick, true); // capture: runs before Jellyfin's handlers
+        debugLog('Jellyfin Custom Script: Title click listener registered on the document.');
+    }
 
 })();

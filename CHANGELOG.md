@@ -6,6 +6,7 @@ All notable changes to Infinity. Versions follow [Semantic Versioning](https://s
 
 ### Fixed
 - Clickable slideshow: clicking a slide stopped opening the item page once the slideshow rebuilt its container (going back to the home page, for example). The click is now handled at the document level, so it works for every container.
+- Clickable episode titles: after opening another series or season without reloading the page, titles were no longer clickable. Same fix, at the document level.
 - Slideshow, "Recently Added" source: items the user already watched are left out when "Hide played in latest" is on (Jellyfin's default), matching Jellyfin's own Recently Added row. Before, a movie whose file was replaced (re-download, quality upgrade) got a new creation date and came back to the slideshow as if it were new.
 
 ## [3.0.3] - 2026-12-05
