@@ -74,56 +74,35 @@
   }
 
   /**
-   * Adiciona o listener de clique no #slides-container.
-   * Usa event delegation para capturar cliques em qualquer parte do slide ativo.
+   * Um único listener no document (event delegation).
+   *
+   * Antes o listener ia no #slides-container encontrado na primeira vez e o
+   * observer era desligado. Só que o slideshow recria o container (volta para a
+   * home, container órfão removido e reinserido na #homeTab, re-init do
+   * observer), e o container novo ficava sem clique. No document, vale para
+   * qualquer container, presente ou futuro.
    */
-  function setupClickListener(container) {
-    debugLog('[clickableSlideshow] Adicionando listener no #slides-container.');
+  function onClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    if (!target.closest('#slides-container')) return;
 
-    container.addEventListener('click', function (event) {
-      // Ignora cliques em botões e controles internos
-      if (event.target.closest(IGNORE_SELECTORS)) {
-        return;
-      }
+    // Ignora cliques em botões e controles internos
+    if (target.closest(IGNORE_SELECTORS)) return;
 
-      // Só age se o clique foi dentro de um .slide.active
-      const activeSlide = event.target.closest('.slide.active');
-      if (!activeSlide) return;
+    // Só age se o clique foi dentro de um .slide.active
+    const activeSlide = target.closest('.slide.active');
+    if (!activeSlide) return;
 
-      const itemId = getActiveItemId();
-      navigateToItem(itemId);
-    });
+    event.preventDefault();
+    navigateToItem(activeSlide.dataset.itemId || activeSlide.dataset.id || getActiveItemId());
   }
 
-  /**
-   * Aguarda o #slides-container aparecer no DOM
-   * (o slideshow é injetado dinamicamente pelo index.html do Finity).
-   */
-  function waitForSlideshow() {
-    const existing = document.getElementById('slides-container');
-    if (existing) {
-      setupClickListener(existing);
-      return;
-    }
-
-    const observer = new MutationObserver(function (mutations, obs) {
-      const container = document.getElementById('slides-container');
-      if (container) {
-        obs.disconnect();
-        debugLog('[clickableSlideshow] #slides-container encontrado via observer.');
-        setupClickListener(container);
-      }
-    });
-
-    observer.observe(document.body, { childList: true, subtree: true });
-    debugLog('[clickableSlideshow] Aguardando #slides-container...');
-  }
-
-  // Inicia
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', waitForSlideshow);
-  } else {
-    waitForSlideshow();
+  // Guarda contra carga dupla do script (o loader do plugin e o index.html antigo)
+  if (!window.__infinityClickableSlideshow) {
+    window.__infinityClickableSlideshow = true;
+    document.addEventListener('click', onClick);
+    debugLog('[clickableSlideshow] Listener de clique registrado no document.');
   }
 
 })();

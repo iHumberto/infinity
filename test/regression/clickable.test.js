@@ -216,6 +216,7 @@ function resetDom() {
     observers.length = 0;
     global.window.location.hash = '';
     global.window.ApiClient = null;
+    delete global.window.__infinityClickableSlideshow;
 }
 
 // ── Load clickableSlideshow.js ────────────────────────────────────────
@@ -251,9 +252,10 @@ runTests('R1: clickableSlideshow ignora botoes', [
         global.window.location = { set hash(v) { navigated = true; } };
 
         // Manually dispatch to container's listener (simulating event bubbling)
-        const listeners = container._listeners['click'] || [];
+        const listeners = body._listeners['click'] || [];
+        assert(listeners.length === 1, `listeners no document: ${listeners.length}`);
         if (listeners.length > 0) {
-            listeners[0].call(container, {
+            listeners[0].call(document, {
                 type: 'click', target: playBtn,
                 preventDefault() {}, stopPropagation() {},
             });
@@ -280,9 +282,10 @@ runTests('R1: clickableSlideshow ignora botoes', [
 
         let navigated = false;
         global.window.location = { set hash(v) { navigated = true; } };
-        const listeners = container._listeners['click'] || [];
+        const listeners = body._listeners['click'] || [];
+        assert(listeners.length === 1, `listeners no document: ${listeners.length}`);
         if (listeners.length > 0) {
-            listeners[0].call(container, {
+            listeners[0].call(document, {
                 type: 'click', target: detailBtn,
                 preventDefault() {}, stopPropagation() {},
             });
@@ -308,9 +311,10 @@ runTests('R1: clickableSlideshow ignora botoes', [
 
         let navigated = false;
         global.window.location = { set hash(v) { navigated = true; } };
-        const listeners = container._listeners['click'] || [];
+        const listeners = body._listeners['click'] || [];
+        assert(listeners.length === 1, `listeners no document: ${listeners.length}`);
         if (listeners.length > 0) {
-            listeners[0].call(container, {
+            listeners[0].call(document, {
                 type: 'click', target: dot,
                 preventDefault() {}, stopPropagation() {},
             });
@@ -336,9 +340,10 @@ runTests('R1: clickableSlideshow ignora botoes', [
 
         let navigated = false;
         global.window.location = { set hash(v) { navigated = true; } };
-        const listeners = container._listeners['click'] || [];
+        const listeners = body._listeners['click'] || [];
+        assert(listeners.length === 1, `listeners no document: ${listeners.length}`);
         if (listeners.length > 0) {
-            listeners[0].call(container, {
+            listeners[0].call(document, {
                 type: 'click', target: pauseBtn,
                 preventDefault() {}, stopPropagation() {},
             });
@@ -373,18 +378,61 @@ runTests('R2: clickableSlideshow navega no slide', [
         let targetHash = '';
         global.window.location = { set hash(v) { navigated = true; targetHash = v; } };
 
-        const containerListeners = container._listeners['click'] || [];
-        assert(containerListeners.length >= 1, 'container deve ter click listener');
+        const containerListeners = body._listeners['click'] || [];
+        assert(containerListeners.length >= 1, 'document deve ter click listener');
         if (containerListeners.length > 0) {
             const fakeEvent = {
                 type: 'click', target: backdrop,
                 preventDefault() {}, stopPropagation() {},
             };
-            containerListeners[0].call(container, fakeEvent);
+            containerListeners[0].call(document, fakeEvent);
         }
 
         assert(navigated, 'clique no slide ativo deve navegar');
         assert(targetHash === '/details?id=target-item-42', `hash: ${targetHash}`);
+    }],
+    ['container RECRIADO continua clicavel (volta para a home)', () => {
+        resetDom();
+        const old = new MockElement('div');
+        old.id = 'slides-container';
+        body.appendChild(old);
+
+        eval(slideshowCode);
+        observers.forEach(o => { if (o._target === body) o._trigger(); });
+        // carga dupla do script nao duplica o listener
+        eval(slideshowCode);
+
+        // O slideshow remove o container e cria outro
+        old.remove();
+        const container = new MockElement('div');
+        container.id = 'slides-container';
+        const slide = new MockElement('a');
+        slide.className = 'slide active';
+        slide._dataset.itemId = 'novo-99';
+        const backdrop = new MockElement('div');
+        backdrop.className = 'backdrop-container';
+        slide.appendChild(backdrop);
+        container.appendChild(slide);
+        body.appendChild(container);
+
+        let targetHash = '';
+        global.window.location = { set hash(v) { targetHash = v; } };
+        const listeners = body._listeners['click'] || [];
+        assert(listeners.length === 1, `listeners no document: ${listeners.length}`);
+        listeners[0].call(document, { type: 'click', target: backdrop, preventDefault() {}, stopPropagation() {} });
+        assert(targetHash === '/details?id=novo-99', `hash: ${targetHash}`);
+    }],
+    ['clique fora do #slides-container NAO navega', () => {
+        resetDom();
+        const other = new MockElement('div');
+        other.className = 'slide active';
+        other._dataset.itemId = 'x';
+        body.appendChild(other);
+        eval(slideshowCode);
+        let navigated = false;
+        global.window.location = { set hash(v) { navigated = true; } };
+        (body._listeners['click'] || [])[0].call(document, { type: 'click', target: other, preventDefault() {}, stopPropagation() {} });
+        assert(!navigated, 'nao deve navegar fora do slideshow');
     }],
     ['clique FORA do .slide.active NAO navega', () => {
         resetDom();
@@ -404,7 +452,7 @@ runTests('R2: clickableSlideshow navega no slide', [
             preventDefault() {}, stopPropagation() {},
         };
         // Find the click listener added to container
-        const clickListeners = container._listeners['click'] || [];
+        const clickListeners = body._listeners['click'] || [];
         // The listener is added by the script to #slides-container
         assert(clickListeners.length >= 0, 'container tem listener');
     }]
