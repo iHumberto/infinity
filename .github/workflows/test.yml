@@ -18,5 +18,6 @@ jobs:
         with:
           node-version: 20
 
+      # Todas as suítes (run-tests.js + unit, integration e regression)
       - name: Run test suite
-        run: node test/run-tests.js
+        run: npm test
