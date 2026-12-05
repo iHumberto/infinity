@@ -2,7 +2,7 @@
 
 All notable changes to Infinity. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.0.4] - 2026-12-05
 
 ### Fixed
 - Clickable slideshow: clicking a slide stopped opening the item page once the slideshow rebuilt its container (going back to the home page, for example). The click is now handled at the document level, so it works for every container.
