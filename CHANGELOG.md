@@ -2,6 +2,11 @@
 
 All notable changes to Infinity. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.0.3] - 2026-12-05
+
+### Fixed
+- Detail pages (movies and series): the backdrop was cut by a hard horizontal line in the middle of the screen when backdrop transparency is off. The content area now fades in over the image, like the home slideshow.
+
 ## [3.0.2] - 2026-12-04
 
 ### Fixed
